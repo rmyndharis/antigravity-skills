@@ -1,6 +1,6 @@
 # Antigravity Skill Vault
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/rmyndharis)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/rmyndharis)
 
 A curated collection of **Agent Skills** for **Google Antigravity**, ported from the [Claude Code Agents](https://github.com/wshobson/agents) repository.
 
@@ -350,11 +350,11 @@ See [SECURITY.md](SECURITY.md) for safety expectations when writing skills that 
 
 ---
 
-## ☕ Support
+## 💖 Support
 
-If this vault saves you time, you can support its maintenance by buying me a coffee.
+If this vault saves you time, you can support its maintenance via [GitHub Sponsors](https://github.com/sponsors/rmyndharis).
 
-<a href="https://buymeacoffee.com/rmyndharis"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"/></a>
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor_on_GitHub-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/rmyndharis)
 
 ---
 

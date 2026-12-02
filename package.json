@@ -46,6 +46,10 @@
     "url": "https://github.com/rmyndharis/antigravity-skills/issues"
   },
   "homepage": "https://github.com/rmyndharis/antigravity-skills#readme",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/rmyndharis"
+  },
   "dependencies": {
     "chalk": "^4.1.2",
     "commander": "^11.1.0",
