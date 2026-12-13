@@ -25,16 +25,15 @@ function coerceToString(value) {
 function appendMetadata(metadata, key, value) {
   const nextValue = coerceToString(value);
   if (!nextValue) return;
-  if (!metadata[key]) {
+  const currentValue = Object.hasOwn(metadata, key) ? coerceToString(metadata[key]) : '';
+  if (!currentValue) {
     metadata[key] = nextValue;
     return;
   }
-  const existing = metadata[key].split(',').map(part => part.trim()).filter(Boolean);
+  const existing = currentValue.split(',').map(part => part.trim()).filter(Boolean);
   const incoming = nextValue.split(',').map(part => part.trim()).filter(Boolean);
   const toAdd = incoming.filter(token => !existing.includes(token));
-  if (toAdd.length) {
-    metadata[key] = [...existing, ...toAdd].join(', ');
-  }
+  metadata[key] = toAdd.length ? [...existing, ...toAdd].join(', ') : currentValue;
 }
 
 function collectAllowedTools(value, toolSet) {
@@ -65,8 +64,18 @@ function normalizeSkill(skillId, skillsDir = SKILLS_DIR) {
 
   let modified = false;
   const updated = { ...data };
-  const metadata = isPlainObject(updated.metadata) ? { ...updated.metadata } : {};
-  if (updated.metadata !== undefined && !isPlainObject(updated.metadata)) {
+  const metadata = {};
+  if (isPlainObject(updated.metadata)) {
+    for (const [key, value] of Object.entries(updated.metadata)) {
+      if (typeof value === 'string') {
+        metadata[key] = value;
+      } else {
+        const coerced = coerceToString(value);
+        if (coerced) metadata[key] = coerced;
+        modified = true;
+      }
+    }
+  } else if (updated.metadata !== undefined) {
     appendMetadata(metadata, 'legacy_metadata', updated.metadata);
     modified = true;
   }
@@ -97,8 +106,11 @@ function normalizeSkill(skillId, skillsDir = SKILLS_DIR) {
   }
 
   if (allowedTools.size) {
-    updated['allowed-tools'] = Array.from(allowedTools).join(' ');
-    modified = true;
+    const nextAllowedTools = Array.from(allowedTools).join(' ');
+    if (updated['allowed-tools'] !== nextAllowedTools) {
+      updated['allowed-tools'] = nextAllowedTools;
+      modified = true;
+    }
   } else if (updated['allowed-tools'] !== undefined) {
     delete updated['allowed-tools'];
     modified = true;
@@ -106,7 +118,6 @@ function normalizeSkill(skillId, skillsDir = SKILLS_DIR) {
 
   if (Object.keys(metadata).length) {
     updated.metadata = metadata;
-    modified = true;
   } else if (updated.metadata !== undefined) {
     delete updated.metadata;
     modified = true;
@@ -122,8 +133,7 @@ function normalizeSkill(skillId, skillsDir = SKILLS_DIR) {
   }
 
   const fm = yaml.stringify(ordered).trimEnd();
-  const bodyPrefix = body.length && (body.startsWith('\n') || body.startsWith('\r\n')) ? '' : '\n';
-  const next = `---\n${fm}\n---${bodyPrefix}${body}`;
+  const next = `---\n${fm}\n---\n${body}`;
   fs.writeFileSync(skillPath, next);
   return true;
 }

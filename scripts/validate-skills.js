@@ -129,6 +129,9 @@ for (const skillId of skillIds) {
   if (!NAME_PATTERN.test(skillId)) {
     addError(`Folder name must match ${NAME_PATTERN}: ${skillId}`);
   }
+  if (skillId.length > LIMITS.name) {
+    addError(`Folder name must be <= ${LIMITS.name} characters: ${skillId}`);
+  }
 
   if (data.name !== undefined) {
     const nameError = validateStringField('name', data.name, { min: 1, max: LIMITS.name });
@@ -150,7 +153,7 @@ for (const skillId of skillIds) {
     : validateStringField('description', data.description, { min: 1, max: LIMITS.description });
   if (descError) {
     addError(`${descError} (${skillId})`);
-  } else if (/\$ARGUMENTS|\[Extended thinking:/i.test(data.description)) {
+  } else if (/\$ARGUMENTS/.test(data.description) || /\[Extended thinking:/i.test(data.description)) {
     addError(`description must describe the skill without command placeholders. (${skillId})`);
   } else if (/^\s*you are\b/i.test(data.description)) {
     addError(`description must say what the skill does and when to use it, not address the agent. (${skillId})`);
@@ -230,9 +233,9 @@ for (const skillId of skillIds) {
         checkReferences(file);
       } else if (entry.isFile() && entry.name.endsWith('.md')) {
         const document = file === skillPath ? body : fs.readFileSync(file, 'utf8');
-        // Claude Code substitutes $ARGUMENTS and provides a Task tool; Antigravity does neither.
-        if (/\$ARGUMENTS|subagent_type|\bTask tool\b/.test(document)) {
-          addError(`Claude Code-only syntax ($ARGUMENTS, Task tool, subagent_type) in ${path.relative(ROOT, file)}`);
+        // Claude Code substitutes $ARGUMENTS, provides a Task tool, and uses [Extended thinking:] notes; Antigravity does not.
+        if (/\$ARGUMENTS|subagent_type|\bTask tool\b/.test(document) || /\[Extended thinking:/i.test(document)) {
+          addError(`Claude Code-only syntax ($ARGUMENTS, Task tool, subagent_type, [Extended thinking:]) in ${path.relative(ROOT, file)}`);
         }
         for (const rel of findHelperReferences(document)) {
           const target = path.resolve(skillDir, rel);

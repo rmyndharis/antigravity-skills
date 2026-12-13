@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { buildBundles, computeArtifacts } = require('../scripts/build-catalog');
+const { buildBundles, computeArtifacts, deriveTags, renderCatalogMarkdown } = require('../scripts/build-catalog');
 
 test('computeArtifacts returns all four artifacts without writing files', () => {
   const a = computeArtifacts();
@@ -41,7 +41,60 @@ test('categories follow the skill domain before incidental description words', (
     'arm-cortex-expert': 'development',
     'binary-analysis-patterns': 'security',
     'error-handling-patterns': 'development',
+    'payment-integration': 'development',
+    'stripe-integration': 'development',
+    'paypal-integration': 'development',
+    'billing-automation': 'development',
+    'blockchain-developer': 'development',
+    'nft-standards': 'development',
+    'defi-protocol-templates': 'development',
+    'solidity-security': 'security',
+    'web3-testing': 'testing',
+    'code-review-ai-ai-review': 'development',
+    'performance-testing-review-ai-review': 'development',
+    'api-testing-observability-api-mock': 'testing',
   })) assert.strictEqual(categories.get(id), category, id);
+});
+
+test('every catalog skill has at least one tag and core ecosystems are discoverable by tag', () => {
+  const { catalog } = computeArtifacts();
+  const empty = catalog.skills.filter(skill => !Array.isArray(skill.tags) || skill.tags.length === 0);
+  assert.deepStrictEqual(empty.map(skill => skill.id), []);
+
+  const byTag = tag => new Set(catalog.skills.filter(skill => skill.tags.includes(tag)).map(skill => skill.id));
+  for (const id of ['kubernetes-architect', 'k8s-manifest-generator', 'k8s-security-policies', 'helm-chart-scaffolding']) {
+    assert.ok(byTag('kubernetes').has(id), `kubernetes tag should include ${id}`);
+    assert.ok(byTag('k8s').has(id), `k8s tag should include ${id}`);
+  }
+  for (const id of ['golang-pro', 'go-concurrency-patterns']) {
+    assert.ok(byTag('go').has(id), `go tag should include ${id}`);
+    assert.ok(byTag('golang').has(id), `golang tag should include ${id}`);
+  }
+  for (const id of ['python-pro', 'fastapi-pro', 'fastapi-templates', 'django-pro', 'uv-package-manager']) {
+    assert.ok(byTag('python').has(id), `python tag should include ${id}`);
+  }
+  for (const id of ['e2e-testing-patterns', 'test-automator', 'tdd-workflows-tdd-cycle', 'unit-testing-test-generate']) {
+    assert.ok(byTag('testing').has(id), `testing tag should include ${id}`);
+  }
+  assert.deepStrictEqual(deriveTags({ id: 'architect-review', tags: [] }), ['architecture']);
+  assert.deepStrictEqual(deriveTags({ id: 'workflow-patterns', tags: [] }), ['workflow']);
+  assert.deepStrictEqual(deriveTags({ id: 'python-pro', tags: ['  '] }), ['python']);
+});
+
+test('renderCatalogMarkdown collapses newlines and escapes pipes inside descriptions, tags, and triggers', () => {
+  const md = renderCatalogMarkdown({
+    total: 1,
+    skills: [{
+      id: 'sample-skill',
+      description: 'First line\nSecond line | with pipe',
+      category: 'general',
+      tags: ['sample|tag', 'line\nbreak'],
+      triggers: ['trig|ger'],
+    }],
+  });
+  const row = md.split('\n').find(line => line.startsWith('| `sample-skill` |'));
+  assert.ok(row, 'table row should exist');
+  assert.strictEqual(row, '| `sample-skill` | First line Second line \\| with pipe | sample\\|tag, line break | trig\\|ger |');
 });
 
 test('bundles stay small and focused on their domain', () => {
