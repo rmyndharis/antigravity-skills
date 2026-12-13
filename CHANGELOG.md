@@ -13,9 +13,9 @@ All notable changes to this project are documented here. This project adheres to
 
 ### Fixed
 
-- `installSkill` resolves paths before `lstat` so trailing separators or dot segments cannot bypass symlink checks, and uses canonical basenames for lock and staging paths.
-- `doctor` distinguishes non-directory files and broken symlinks from missing directories, styles `NOT WRITABLE` in red, handles unreadable vaults without crashing, and validates JSON catalog files.
-- `list`, `search`, and `stats` exit non-zero cleanly when the vault cannot be read, and `install --bundle` checks `Object.hasOwn` before reading bundle definitions.
+- `installSkill` rejects empty or non-string paths, resolves paths before `lstat` so trailing separators or dot segments cannot bypass symlink checks, and uses canonical basenames for lock and staging paths.
+- `doctor` distinguishes non-directory files, broken symlinks, and inaccessible parent directories from missing directories, styles `NOT WRITABLE` and `NOT ACCESSIBLE` in red, handles unreadable vaults without crashing, and validates JSON catalog files.
+- `list`, `search`, and `stats` exit non-zero cleanly when the vault cannot be read, `install --bundle` checks `Object.hasOwn`, and malformed `bundles.json` or `aliases.json` shapes emit a warning.
 - `normalize-frontmatter` coerces non-string `metadata` entries, avoids prototype collisions, preserves blank lines after frontmatter, and skips unchanged skills.
 - `CATALOG.md` generation collapses newlines and escapes pipes across all columns, and aligns categories for payment, Web3, AI review, and API mock skills.
 - `validate-chart.sh` uses `--dry-run=client` and exits non-zero when `helm dependency list` fails.

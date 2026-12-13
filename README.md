@@ -123,7 +123,7 @@ All commands run via `npx @rmyndharis/antigravity-skills <command>` (or `ag-skil
 
 | Command | Description | Options |
 | ------- | ----------- | ------- |
-| `search <query>` | Search skills by name, description, tags, and triggers | `-l, --limit <n>` (default `20`) |
+| `search <query...>` | Search skills by name, description, tags, and triggers | `-l, --limit <n>` (default `20`) |
 | `list` | List all available skills in the vault | |
 | `install [skill]` | Install a skill, alias, tag set, bundle, or all skills | `-g, --global`, `-t, --tag <tag>` (repeatable), `-b, --bundle <bundle>`, `-f, --force`, `-a, --all` |
 | `installed` | List installed skills in the selected scope | `-g, --global` |
@@ -257,7 +257,7 @@ antigravity-skills/
 
 - **Self-contained and reusable:** Skills must work with files in their own directory and publicly available tools. Skills requiring unpublished software, machine-specific paths, or primarily promoting a project are not accepted.
 - **Concise entrypoints:** Keep `SKILL.md` short and move long examples into `resources/` or `examples/`.
-- **Narrow descriptions:** Describe when to use the skill (for example `"Use when you need to ..."`) and include a `"Do not use"` section to prevent over-activation. Strict validation rejects descriptions opening with `"You are"`, requests for `"PROACTIVELY"` activation, and Claude Code-only syntax such as `$ARGUMENTS` or Task tool steps.
+- **Narrow descriptions:** Describe when to use the skill (for example `"Use when you need to ..."`) and include a `"Do not use"` section to prevent over-activation. Strict validation enforces the 64-character folder-name limit and rejects descriptions opening with `"You are"`, requests for `"PROACTIVELY"` activation, and Claude Code-only syntax such as `$ARGUMENTS`, Task tool steps, or `[Extended thinking:]` notes.
 - **Safety notes:** Add a `## Safety` section for skills that propose terminal or infrastructure changes.
 - **Verified helper paths:** Every path referencing `resources/`, `references/`, `assets/`, `scripts/`, or `examples/` in Markdown (outside fenced code blocks) is checked for existence and must be relative to the skill directory.
 - **Manager skill sync:** Edit the canonical copy at `skills/antigravity-skills-manager/SKILL.md`; `npm run build:catalog` mirrors it into `plugins/antigravity-skills-manager/skills/antigravity-skills-manager/SKILL.md`, and `npm run check:catalog` verifies sync without modifying files.
