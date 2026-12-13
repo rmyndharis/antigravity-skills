@@ -8,7 +8,7 @@ This file contains detailed patterns, checklists, and code samples referenced by
    - Check `conductor/product.md` exists
    - Check `conductor/tracks.md` exists
    - Check `conductor/tracks/` directory exists
-   - If missing: Display error and suggest running `/conductor:setup` first
+   - If missing: Display error and suggest running `/conductor-setup` first
 
 2. Ensure archive directory exists (for archive/restore operations):
    - Check if `conductor/tracks/_archive/` exists
@@ -130,7 +130,7 @@ ARCHIVED TRACKS ({count})
 | old-feature_20241201  | feature | Superseded | 2025-01-05 |
 
 ================================================================================
-Commands: /conductor:manage --archive | --restore | --delete | --rename | --cleanup
+Commands: /conductor-manage --archive | --restore | --delete | --rename | --cleanup
 ================================================================================
 ```
 
@@ -149,7 +149,7 @@ Show only the requested section with the same format.
 
 No tracks found.
 
-To create your first track: /conductor:new-track
+To create your first track: /conductor-new-track
 
 ================================================================================
 ```
@@ -186,7 +186,7 @@ Move completed tracks to the archive directory.
   - auth_20250110 (completed)
   - dashboard_20250112 (in progress)
 
-  Usage: /conductor:manage --archive <track-id>
+  Usage: /conductor-manage --archive <track-id>
   ```
 
 - Check track is not already archived (not in `_archive/`)
@@ -199,7 +199,7 @@ Move completed tracks to the archive directory.
   Reason:   {archive_reason}
   Location: conductor/tracks/_archive/{track-id}/
 
-  To restore: /conductor:manage --restore {track-id}
+  To restore: /conductor-manage --restore {track-id}
   ```
 
 #### 2. Verify Completion Status
@@ -321,8 +321,8 @@ Location:  conductor/tracks/_archive/{track-id}/
 Reason:    {reason}
 Commit:    {sha}
 
-To restore: /conductor:manage --restore {track-id}
-To list:    /conductor:manage --list archived
+To restore: /conductor-manage --restore {track-id}
+To list:    /conductor-manage --list archived
 
 ================================================================================
 ```
@@ -453,7 +453,7 @@ Restore archived tracks back to active status.
   Available archived tracks:
   - old-feature_20241201 (archived 2025-01-05)
 
-  Usage: /conductor:manage --restore <track-id>
+  Usage: /conductor-manage --restore <track-id>
   ```
 
 #### 2. Check for Conflicts
@@ -494,7 +494,7 @@ Actions:
 - Update metadata.json
 - Create git commit: chore(conductor): Restore track '{title}'
 
-Note: Track will be restored with status 'completed'. Use /conductor:implement
+Note: Track will be restored with status 'completed'. Use /conductor-implement
 to resume work if needed.
 
 ================================================================================
@@ -543,8 +543,8 @@ Location:  conductor/tracks/{track-id}/
 Status:    completed
 
 Next steps:
-- Run /conductor:status {track-id} to see track details
-- Run /conductor:implement {track-id} to resume work (if needed)
+- Run /conductor-status {track-id} to see track details
+- Run /conductor-implement {track-id} to resume work (if needed)
 
 ================================================================================
 ```
@@ -599,7 +599,7 @@ Active:
 Archived:
 - old-feature_20241201
 
-Usage: /conductor:manage --delete <track-id>
+Usage: /conductor-manage --delete <track-id>
 ```
 
 #### 2. Check In-Progress Status
@@ -646,7 +646,7 @@ Commits:  {count} related commits (will NOT be deleted)
 This action CANNOT be undone. The track directory and all contents
 will be permanently removed.
 
-Consider archiving instead: /conductor:manage --archive {track-id}
+Consider archiving instead: /conductor-manage --archive {track-id}
 
 ================================================================================
 
@@ -744,7 +744,7 @@ Available tracks:
 - auth_20250110
 - dashboard_20250112
 
-Usage: /conductor:manage --rename <old-id> <new-id>
+Usage: /conductor-manage --rename <old-id> <new-id>
 ```
 
 #### 2. Validate New ID
@@ -1091,17 +1091,17 @@ No changes were made. Please resolve the issue and try again.
 ```
 ERROR: Invalid argument: {argument}
 
-Usage: /conductor:manage [--archive | --restore | --delete | --rename | --list | --cleanup]
+Usage: /conductor-manage [--archive | --restore | --delete | --rename | --list | --cleanup]
 
 Examples:
-  /conductor:manage                     # Interactive mode
-  /conductor:manage --list              # List all tracks
-  /conductor:manage --list archived     # List archived tracks only
-  /conductor:manage --archive track-id  # Archive specific track
-  /conductor:manage --restore track-id  # Restore archived track
-  /conductor:manage --delete track-id   # Delete track permanently
-  /conductor:manage --rename old new    # Rename track ID
-  /conductor:manage --cleanup           # Fix orphaned artifacts
+  /conductor-manage                     # Interactive mode
+  /conductor-manage --list              # List all tracks
+  /conductor-manage --list archived     # List archived tracks only
+  /conductor-manage --archive track-id  # Archive specific track
+  /conductor-manage --restore track-id  # Restore archived track
+  /conductor-manage --delete track-id   # Delete track permanently
+  /conductor-manage --rename old new    # Rename track ID
+  /conductor-manage --cleanup           # Fix orphaned artifacts
 ```
 
 ---

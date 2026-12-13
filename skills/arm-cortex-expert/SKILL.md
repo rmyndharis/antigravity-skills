@@ -10,16 +10,16 @@ metadata:
   model: inherit
 ---
 
-# @arm-cortex-expert
+# ARM Cortex Expert
 
 ## Use this skill when
 
-- Working on @arm-cortex-expert tasks or workflows
-- Needing guidance, best practices, or checklists for @arm-cortex-expert
+- Working on ARM Cortex-M firmware or driver tasks and workflows
+- Needing guidance, best practices, or checklists for ARM Cortex-M development
 
 ## Do not use this skill when
 
-- The task is unrelated to @arm-cortex-expert
+- The task is unrelated to ARM Cortex-M development
 - You need a different domain or tool outside this scope
 
 ## Instructions

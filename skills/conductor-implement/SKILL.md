@@ -31,7 +31,7 @@ Execute tasks from a track's implementation plan, following the workflow rules d
    - Check `conductor/product.md` exists
    - Check `conductor/workflow.md` exists
    - Check `conductor/tracks.md` exists
-   - If missing: Display error and suggest running `/conductor:setup` first
+   - If missing: Display error and suggest running `/conductor-setup` first
 
 2. Load workflow configuration:
    - Read `conductor/workflow.md`
@@ -324,8 +324,8 @@ Summary:
 - Tests: All passing
 
 Next steps:
-- Run /conductor:status to see project progress
-- Run /conductor:new-track for next feature
+- Run /conductor-status to see project progress
+- Run /conductor-new-track for next feature
 ```
 
 ## Progress Tracking

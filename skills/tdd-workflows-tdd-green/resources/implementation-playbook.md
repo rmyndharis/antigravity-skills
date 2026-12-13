@@ -4,7 +4,7 @@ This file contains detailed patterns, checklists, and code samples referenced by
 
 Implement minimal code to make failing tests pass in TDD green phase:
 
-[Extended thinking: This tool uses the test-automator agent to implement the minimal code necessary to make tests pass. It focuses on simplicity, avoiding over-engineering while ensuring all tests become green.]
+This workflow uses the test-automator role to implement the minimal code necessary to make tests pass. It focuses on simplicity, avoiding over-engineering while ensuring all tests become green.
 
 ## Use this skill when
 

@@ -18,6 +18,12 @@ Master database schema and data migrations across ORMs (Sequelize, TypeORM, Pris
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
 
+## Safety
+
+- Take a verified backup or snapshot before running schema or data migrations against production databases.
+- Run and verify both forward (`up`) and rollback (`down`) migrations in a staging environment first.
+- Require explicit confirmation before executing destructive operations such as `DROP TABLE`, `DROP COLUMN`, or irreversible data rewrites.
+
 ## Use this skill when
 
 - Migrating between different ORMs

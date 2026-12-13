@@ -105,7 +105,7 @@ echo ""
 
 # 5. Dry-run installation
 echo "5️⃣  Testing dry-run installation..."
-if helm install "$RELEASE_NAME" "$CHART_DIR" --dry-run --debug > /dev/null 2>&1; then
+if helm install "$RELEASE_NAME" "$CHART_DIR" --dry-run=client --debug > /dev/null 2>&1; then
     success "Dry-run installation successful"
 else
     error "Dry-run installation failed"
@@ -203,6 +203,7 @@ if [ -f "$CHART_DIR/Chart.yaml" ] && grep -q "^dependencies:" "$CHART_DIR/Chart.
         fi
     else
         error "Dependencies check failed"
+        exit 1
     fi
     echo ""
 fi
