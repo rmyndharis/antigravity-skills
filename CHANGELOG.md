@@ -4,18 +4,22 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-13
+
 ### Changed
 
-- `ag-skills` rejects excess positional arguments instead of silently ignoring them, and `search` accepts unquoted multi-word queries.
+- `ag-skills` rejects excess positional arguments instead of ignoring them silently.
+- `search` accepts unquoted multi-word queries.
 - Catalog tags expand common ecosystem synonyms (`kubernetes`/`k8s`, `go`/`golang`, `python` frameworks, `testing`, `postgres`, `node`) and ensure every skill has at least one tag.
-- Skill validation rejects `[Extended thinking:]` notes in Markdown bodies and enforces the 64-character limit on folder names when `name` is omitted.
+- Skill validation rejects `[Extended thinking:]` notes in Markdown bodies and enforces the 64-character folder-name limit when `name` is omitted.
 - CI workflow declares `permissions: contents: read`.
 
 ### Fixed
 
-- `installSkill` rejects empty or non-string paths, resolves paths before `lstat` so trailing separators or dot segments cannot bypass symlink checks, and uses canonical basenames for lock and staging paths.
-- `doctor` distinguishes non-directory files, broken symlinks, and inaccessible parent directories from missing directories, styles `NOT WRITABLE` and `NOT ACCESSIBLE` in red, handles unreadable vaults without crashing, and validates JSON catalog files.
-- `list`, `search`, and `stats` exit non-zero cleanly when the vault cannot be read, `install --bundle` checks `Object.hasOwn`, and malformed `bundles.json` or `aliases.json` shapes emit a warning.
+- `installSkill` rejects empty or non-string paths, resolves paths before `lstat` so trailing separators or dot segments cannot bypass symlink checks, and uses canonical basenames for lock and staging directories.
+- `doctor` distinguishes non-directory files, broken symlinks, and inaccessible parent directories from missing directories, renders `NOT WRITABLE` and `NOT ACCESSIBLE` in red, handles unreadable vaults without crashing, and validates JSON catalog files.
+- `list`, `search`, and `stats` exit non-zero cleanly when the vault cannot be read.
+- `install --bundle` checks `Object.hasOwn`, and malformed `bundles.json` or `aliases.json` shapes emit a warning.
 - `normalize-frontmatter` coerces non-string `metadata` entries, avoids prototype collisions, preserves blank lines after frontmatter, and skips unchanged skills.
 - `CATALOG.md` generation collapses newlines and escapes pipes across all columns, and aligns categories for payment, Web3, AI review, and API mock skills.
 - `validate-chart.sh` uses `--dry-run=client` and exits non-zero when `helm dependency list` fails.
@@ -120,7 +124,8 @@ All notable changes to this project are documented here. This project adheres to
 - `normalize-frontmatter` deduplicates metadata at token granularity (no duplicates for comma-containing values); `validate-skills` and `normalize-frontmatter` now share a single frontmatter field-set.
 - Removed dead code: the `parseInlineList`/`stripQuotes` exports and the unreachable `name !== id` alias branch.
 
-[Unreleased]: https://github.com/rmyndharis/antigravity-skills/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/rmyndharis/antigravity-skills/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/rmyndharis/antigravity-skills/releases/tag/v2.0.1
 [2.0.0]: https://github.com/rmyndharis/antigravity-skills/releases/tag/v2.0.0
 [1.3.1]: https://github.com/rmyndharis/antigravity-skills/releases/tag/v1.3.1
 [1.3.0]: https://github.com/rmyndharis/antigravity-skills/releases/tag/v1.3.0
