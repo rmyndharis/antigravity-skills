@@ -18,6 +18,12 @@ Comprehensive GitLab CI/CD pipeline patterns for automated testing, building, an
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
 
+## Safety
+
+- Require explicit confirmation and manual pipeline gates (`when: manual`) before production deployments (`kubectl apply`, `terraform apply`).
+- Run `terraform plan` or dry-run validation before applying infrastructure changes, and never disable TLS certificate verification (`--insecure-skip-tls-verify`) in production clusters.
+- Store cluster tokens, registry passwords, and cloud credentials in protected, masked CI/CD variables rather than pipeline files.
+
 ## Purpose
 
 Create efficient GitLab CI pipelines with proper stage organization, caching, and deployment strategies.
@@ -110,7 +116,7 @@ build-docker:
 .deploy_template: &deploy_template
   image: bitnami/kubectl:latest
   before_script:
-    - kubectl config set-cluster k8s --server="$KUBE_URL" --insecure-skip-tls-verify=true
+    - kubectl config set-cluster k8s --server="$KUBE_URL" --certificate-authority="$KUBE_CA_CERT"
     - kubectl config set-credentials admin --token="$KUBE_TOKEN"
     - kubectl config set-context default --cluster=k8s --user=admin
     - kubectl config use-context default

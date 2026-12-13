@@ -18,6 +18,12 @@ Master advanced Git techniques to maintain clean history, collaborate effectivel
 - Apply relevant best practices and validate outcomes.
 - Provide actionable steps and verification.
 
+## Safety
+
+- Require explicit confirmation before running history-rewriting or destructive commands (`git reset --hard`, `git rebase`, `git push --force-with-lease`, or deleting branches).
+- Never force-push or rebase shared/protected branches unless explicitly coordinated with the team.
+- Create a temporary backup branch or verify `git status` and `git reflog` before performing risky history operations.
+
 ## Use this skill when
 
 - Cleaning up commit history before merging

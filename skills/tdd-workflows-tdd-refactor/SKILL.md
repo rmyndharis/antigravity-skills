@@ -21,7 +21,7 @@ description: "Refactor code while preserving passing tests and behavior. Use dur
 
 Refactor code with confidence using comprehensive test safety net:
 
-[Extended thinking: This tool uses the tdd-orchestrator agent (opus model) for sophisticated refactoring while maintaining all tests green. It applies design patterns, improves code quality, and optimizes performance with the safety of comprehensive test coverage.]
+This workflow uses the tdd-orchestrator role for sophisticated refactoring while maintaining all tests green. It applies design patterns, improves code quality, and optimizes performance with the safety of comprehensive test coverage.
 
 Steps marked **Role** name a specialist perspective: apply the matching skill when it is installed, otherwise perform the step directly.
 

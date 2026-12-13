@@ -5,7 +5,7 @@ description: Generate failing tests for the TDD red phase to define expected beh
 
 Write comprehensive failing tests following TDD red phase principles.
 
-[Extended thinking: Generates failing tests that properly define expected behavior using test-automator agent.]
+Generates failing tests that properly define expected behavior using the test-automator role.
 
 ## Use this skill when
 

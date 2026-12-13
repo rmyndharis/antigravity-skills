@@ -372,7 +372,7 @@ Example:
 
 ### Creating a Track
 
-1. Run `/conductor:new-track`
+1. Run `/conductor-new-track`
 2. Answer interactive questions
 3. Review generated spec.md
 4. Review generated plan.md
@@ -403,7 +403,7 @@ Example:
 
 ### Reverting a Track
 
-1. Run `/conductor:revert`
+1. Run `/conductor-revert`
 2. Select track to revert
 3. Choose granularity (track/phase/task)
 4. Confirm revert operation
