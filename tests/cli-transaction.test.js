@@ -269,3 +269,38 @@ test('concurrent installers cannot replace the same destination', async t => {
   assert.equal(fs.readFileSync(path.join(destination, 'SKILL.md'), 'utf8'), 'new version');
   assert.deepEqual(fs.readdirSync(path.dirname(destination)), ['sample']);
 });
+
+test('non-canonical destination paths serialize on the same canonical lock', async t => {
+  const { source, destination } = fixture(t);
+  const nonCanonical = `${destination}${path.sep}.`;
+  assert.equal(path.basename(nonCanonical), '.');
+  const lock = path.join(path.dirname(destination), '.sample.install-lock');
+  fs.mkdirSync(lock);
+  await assert.rejects(
+    installSkill(source, nonCanonical, true),
+    /Another installation may be in progress/,
+  );
+  fs.rmdirSync(lock);
+  assert.equal(await installSkill(source, nonCanonical, true), true);
+  assert.equal(fs.readFileSync(path.join(destination, 'SKILL.md'), 'utf8'), 'new version');
+  assert.deepEqual(fs.readdirSync(path.dirname(destination)), ['sample']);
+});
+
+test('trailing separators or dot segments do not bypass symlink destination or source checks', async t => {
+  const { root, source, destination } = fixture(t);
+  const victim = path.join(root, 'victim');
+  fs.renameSync(destination, victim);
+  fs.symlinkSync(victim, destination, 'junction');
+  for (const variant of [`${destination}${path.sep}`, `${destination}${path.sep}.`]) {
+    await assert.rejects(installSkill(source, variant, true), /real directory/);
+    assert.equal(fs.readFileSync(path.join(victim, 'SKILL.md'), 'utf8'), 'old version');
+  }
+
+  const realDest = path.join(root, 'real-dest');
+  const sourceLink = path.join(root, 'source-link');
+  fs.symlinkSync(source, sourceLink, 'junction');
+  for (const variant of [`${sourceLink}${path.sep}`, `${sourceLink}${path.sep}.`]) {
+    await assert.rejects(installSkill(variant, realDest, true), /regular SKILL\.md/);
+    assert.equal(fs.existsSync(realDest), false);
+  }
+});

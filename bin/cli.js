@@ -5,7 +5,7 @@ const fs = require('fs-extra');
 const path = require('path');
 const chalk = require('chalk');
 const os = require('os');
-const { listSkillIds, readSkill, tokenize, unique, truncate } = require('../lib/skill-utils');
+const { isPlainObject, listSkillIds, readSkill, tokenize, unique, truncate } = require('../lib/skill-utils');
 const { installSkill } = require('../lib/install-skill');
 const { version } = require('../package.json');
 
@@ -43,7 +43,8 @@ function noteLegacyGlobalDir(global) {
 program
   .name('ag-skills')
   .description('Manage Antigravity Skills')
-  .version(version);
+  .version(version)
+  .allowExcessArguments(false);
 
 function loadJson(filePath, label) {
   if (!fs.existsSync(filePath)) return null;
@@ -59,6 +60,7 @@ function loadJson(filePath, label) {
 
 function loadCatalog() {
   // No label: a corrupt catalog.json already warns via the _fallback path below; avoid a double warning.
+  const catalogExists = fs.existsSync(CATALOG_PATH);
   const catalog = loadJson(CATALOG_PATH);
   if (catalog && Array.isArray(catalog.skills)) {
     return catalog;
@@ -81,18 +83,30 @@ function loadCatalog() {
     skills,
     total: skills.length,
     _fallback: true,
+    _fallbackReason: catalogExists ? 'invalid' : 'missing',
   };
+}
+
+function warnCatalogFallback(catalog, suffix = 'using fallback metadata.') {
+  if (!catalog._fallback) return;
+  const detail = catalog._fallbackReason === 'invalid' ? 'is invalid' : 'not found';
+  console.warn(chalk.yellow(`Warning: catalog.json ${detail}; ${suffix}`));
 }
 
 function loadBundles() {
   const bundles = loadJson(BUNDLES_PATH, 'bundles.json');
-  if (bundles && bundles.bundles) return bundles;
+  if (bundles && isPlainObject(bundles.bundles)) {
+    return {
+      ...bundles,
+      common: Array.isArray(bundles.common) ? bundles.common : [],
+    };
+  }
   return { bundles: {}, common: [] };
 }
 
 function loadAliases() {
   const aliases = loadJson(ALIASES_PATH, 'aliases.json');
-  if (aliases && aliases.aliases) return aliases.aliases;
+  if (aliases && isPlainObject(aliases.aliases)) return aliases.aliases;
   return {};
 }
 
@@ -125,7 +139,9 @@ function hasWord(words, token) {
 
 function scoreSkill(skill, queryTokens) {
   if (!queryTokens.length) return 0;
-  const words = tokenize(`${skill.id} ${skill.name || ''} ${skill.description || ''} ${(skill.tags || []).join(' ')} ${(skill.triggers || []).join(' ')}`);
+  const tags = Array.isArray(skill.tags) ? skill.tags : [];
+  const triggers = Array.isArray(skill.triggers) ? skill.triggers : [];
+  const words = tokenize(`${skill.id} ${skill.name || ''} ${skill.description || ''} ${tags.join(' ')} ${triggers.join(' ')}`);
   const idWords = tokenize(skill.id);
   let score = ` ${words.join(' ')} `.includes(` ${queryTokens.join(' ')} `) ? 5 : 0;
 
@@ -153,20 +169,61 @@ function parseLimit(value) {
 }
 
 function checkDir(dirPath) {
-  if (!fs.existsSync(dirPath)) {
-    return { exists: false, isDir: false, writable: false };
+  try {
+    fs.lstatSync(dirPath);
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      return { exists: false, isDir: false, writable: false };
+    }
+    return { exists: true, isDir: false, writable: false };
+  }
+
+  let stat;
+  try {
+    stat = fs.statSync(dirPath);
+  } catch {
+    return { exists: true, isDir: false, writable: false };
+  }
+
+  if (!stat.isDirectory()) {
+    return { exists: true, isDir: false, writable: false };
   }
 
   try {
-    const stat = fs.statSync(dirPath);
-    if (!stat.isDirectory()) {
-      return { exists: true, isDir: false, writable: false };
-    }
     fs.accessSync(dirPath, fs.constants.W_OK);
     return { exists: true, isDir: true, writable: true };
-  } catch (err) {
+  } catch {
     return { exists: true, isDir: true, writable: false };
   }
+}
+
+function formatDirStatus(status) {
+  if (!status.exists) return chalk.red('MISSING');
+  if (!status.isDir) return chalk.red('NOT A DIRECTORY');
+  if (!status.writable) return chalk.red('NOT WRITABLE');
+  return chalk.green('OK');
+}
+
+function checkJsonArtifact(filePath, isValid) {
+  if (!fs.existsSync(filePath)) {
+    return { ok: false, label: chalk.red('MISSING') };
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (isValid && !isValid(parsed)) {
+      return { ok: false, label: chalk.red('INVALID') };
+    }
+    return { ok: true, label: chalk.green('OK') };
+  } catch {
+    return { ok: false, label: chalk.red('INVALID') };
+  }
+}
+
+function catalogRepairHint(rootDir = PACKAGE_ROOT) {
+  if (fs.existsSync(path.join(rootDir, 'scripts', 'build-catalog.js'))) {
+    return 'Run npm run build:catalog from the repository root to regenerate catalog files.';
+  }
+  return 'Reinstall @rmyndharis/antigravity-skills to restore catalog metadata.';
 }
 
 async function listInstalledSkills(targetDir) {
@@ -190,27 +247,35 @@ program
       console.log(chalk.green(`\nTotal: ${skills.length} skills`));
     } catch (err) {
       console.error(chalk.red('Error listing skills:'), err.message);
+      process.exitCode = 1;
     }
   });
 
 program
-  .command('search <query>')
+  .command('search <query...>')
   .description('Search skills by name, description, and tags')
   .option('-l, --limit <number>', 'Limit results', parseLimit, 20)
-  .action((query, options) => {
-    const catalog = loadCatalog();
-    const queryText = query.toLowerCase().trim();
+  .action((queryParts, options) => {
+    const queryText = queryParts.join(' ').toLowerCase().trim();
     if (!queryText) {
       console.error(chalk.red('Error: Please provide a search query.'));
       process.exit(1);
     }
 
-    if (catalog._fallback) {
-      console.warn(chalk.yellow('Warning: catalog.json not found; using fallback metadata.'));
+    let catalog;
+    try {
+      catalog = loadCatalog();
+    } catch (err) {
+      console.error(chalk.red('Error searching skills:'), err.message);
+      process.exitCode = 1;
+      return;
     }
+
+    warnCatalogFallback(catalog);
 
     const queryTokens = unique(tokenize(queryText));
     const results = (catalog.skills || [])
+      .filter(skill => skill && typeof skill.id === 'string')
       .map(skill => ({
         skill,
         score: scoreSkill(skill, queryTokens),
@@ -227,7 +292,7 @@ program
     console.log(chalk.bold(`\nSearch results (${results.length}):\n`));
     for (const result of results) {
       const description = truncate(result.skill.description || '', 100);
-      const tags = (result.skill.tags || []).slice(0, 6).join(', ');
+      const tags = (Array.isArray(result.skill.tags) ? result.skill.tags : []).slice(0, 6).join(', ');
       console.log(`- ${chalk.cyan(result.skill.id)}${description ? ` - ${description}` : ''}`);
       if (tags) {
         console.log(`  ${chalk.gray(`tags: ${tags}`)}`);
@@ -273,14 +338,16 @@ program
         skillsToInstall = listSkillIds(SKILLS_SOURCE_DIR);
       } else if (hasBundle) {
         const bundles = loadBundles();
-        const bundle = bundles.bundles[bundleName];
+        const bundle = Object.hasOwn(bundles.bundles, bundleName)
+          ? bundles.bundles[bundleName]
+          : null;
         if (!bundle) {
           console.error(chalk.red(`Bundle '${bundleName}' not found.`));
           const available = Object.keys(bundles.bundles).sort();
           if (available.length) {
             console.log(chalk.gray(`Available bundles: ${available.join(', ')}`));
           } else {
-            console.log(chalk.gray('Run npm run build:catalog to generate bundles.'));
+            console.log(chalk.gray(catalogRepairHint()));
           }
           process.exit(1);
         }
@@ -291,9 +358,10 @@ program
         skillsToInstall = bundle.skills;
       } else if (hasTags) {
         const catalog = loadCatalog();
+        warnCatalogFallback(catalog);
         const tagSet = new Set(options.tag.map(tag => tag.toLowerCase().trim()).filter(Boolean));
         skillsToInstall = (catalog.skills || [])
-          .filter(skill => (skill.tags || []).some(tag => tagSet.has(String(tag).toLowerCase())))
+          .filter(skill => skill && Array.isArray(skill.tags) && skill.tags.some(tag => tagSet.has(String(tag).toLowerCase())))
           .map(skill => skill.id);
 
         if (!skillsToInstall.length) {
@@ -495,34 +563,41 @@ program
   .command('doctor')
   .description('Check install paths and catalog metadata')
   .action(() => {
+    const vaultStatus = checkDir(SKILLS_SOURCE_DIR);
     const localStatus = checkDir(LOCAL_SKILLS_DIR);
     const globalStatus = checkDir(GLOBAL_SKILLS_DIR);
 
     console.log(chalk.bold('\nEnvironment Check:\n'));
 
-    if (fs.existsSync(SKILLS_SOURCE_DIR)) {
-      const count = listSkillIds(SKILLS_SOURCE_DIR).length;
-      console.log(`Vault directory: ${SKILLS_SOURCE_DIR} (${chalk.green('OK')}, ${count} skills)`);
+    if (vaultStatus.exists && vaultStatus.isDir) {
+      try {
+        const count = listSkillIds(SKILLS_SOURCE_DIR).length;
+        console.log(`Vault directory: ${SKILLS_SOURCE_DIR} (${chalk.green('OK')}, ${count} skills)`);
+      } catch (err) {
+        console.log(`Vault directory: ${SKILLS_SOURCE_DIR} (${chalk.red('NOT READABLE')}: ${err.message})`);
+      }
+    } else if (vaultStatus.exists) {
+      console.log(`Vault directory: ${SKILLS_SOURCE_DIR} (${chalk.red('NOT A DIRECTORY')})`);
     } else {
       console.log(`Vault directory: ${SKILLS_SOURCE_DIR} (${chalk.red('MISSING')})`);
     }
 
-    const catalogExists = fs.existsSync(CATALOG_PATH);
-    console.log(`catalog.json: ${catalogExists ? chalk.green('OK') : chalk.red('MISSING')}`);
+    const catalogStatus = checkJsonArtifact(CATALOG_PATH, data => isPlainObject(data) && Array.isArray(data.skills));
+    console.log(`catalog.json: ${catalogStatus.label}`);
 
-    const bundlesExists = fs.existsSync(BUNDLES_PATH);
-    console.log(`bundles.json: ${bundlesExists ? chalk.green('OK') : chalk.red('MISSING')}`);
+    const bundlesStatus = checkJsonArtifact(BUNDLES_PATH, data => isPlainObject(data) && isPlainObject(data.bundles));
+    console.log(`bundles.json: ${bundlesStatus.label}`);
 
-    const aliasesExists = fs.existsSync(ALIASES_PATH);
-    console.log(`aliases.json: ${aliasesExists ? chalk.green('OK') : chalk.red('MISSING')}`);
+    const aliasesStatus = checkJsonArtifact(ALIASES_PATH, data => isPlainObject(data) && isPlainObject(data.aliases));
+    console.log(`aliases.json: ${aliasesStatus.label}`);
 
     console.log('');
-    console.log(`Local skills dir: ${LOCAL_SKILLS_DIR} (${localStatus.exists && localStatus.isDir ? chalk.green(localStatus.writable ? 'OK' : 'NOT WRITABLE') : chalk.red('MISSING')})`);
+    console.log(`Local skills dir: ${LOCAL_SKILLS_DIR} (${formatDirStatus(localStatus)})`);
     if (!localStatus.exists) {
       console.log(chalk.gray(`Create with: mkdir -p ${LOCAL_SKILLS_DIR}`));
     }
 
-    console.log(`Global skills dir: ${GLOBAL_SKILLS_DIR} (${globalStatus.exists && globalStatus.isDir ? chalk.green(globalStatus.writable ? 'OK' : 'NOT WRITABLE') : chalk.red('MISSING')})`);
+    console.log(`Global skills dir: ${GLOBAL_SKILLS_DIR} (${formatDirStatus(globalStatus)})`);
     if (!globalStatus.exists) {
       console.log(chalk.gray(`Create with: mkdir -p ${GLOBAL_SKILLS_DIR}`));
     }
@@ -533,16 +608,13 @@ program
     if (process.env.AG_SKILLS_DIR) {
       const overrideDir = resolveTargetDir(false);
       const overrideStatus = checkDir(overrideDir);
-      const label = overrideStatus.exists && overrideStatus.isDir
-        ? chalk.green(overrideStatus.writable ? 'OK' : 'NOT WRITABLE')
-        : chalk.red('MISSING');
-      console.log(`AG_SKILLS_DIR override: ${overrideDir} (${label})`);
+      console.log(`AG_SKILLS_DIR override: ${overrideDir} (${formatDirStatus(overrideStatus)})`);
       console.log(chalk.gray('Active install/update target (overrides local/global).'));
     }
 
-    if (!catalogExists || !bundlesExists || !aliasesExists) {
+    if (!catalogStatus.ok || !bundlesStatus.ok || !aliasesStatus.ok) {
       console.log('');
-      console.log(chalk.gray('Run npm run build:catalog to regenerate catalog files.'));
+      console.log(chalk.gray(catalogRepairHint()));
     }
   });
 
@@ -550,17 +622,23 @@ program
   .command('stats')
   .description('Show catalog statistics')
   .action(() => {
-    const catalog = loadCatalog();
+    let catalog;
+    try {
+      catalog = loadCatalog();
+    } catch (err) {
+      console.error(chalk.red('Error loading catalog stats:'), err.message);
+      process.exitCode = 1;
+      return;
+    }
+
     const bundles = loadBundles();
     const total = catalog.total || (catalog.skills || []).length;
 
-    if (catalog._fallback) {
-      console.warn(chalk.yellow('Warning: catalog.json not found; stats are based on minimal metadata.'));
-    }
+    warnCatalogFallback(catalog, 'stats are based on minimal metadata.');
 
     const categoryCounts = new Map();
     for (const skill of catalog.skills || []) {
-      const category = skill.category || 'general';
+      const category = (skill && skill.category) || 'general';
       categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
     }
 
@@ -576,7 +654,7 @@ program
       console.log(`- ${category}: ${count}`);
     });
 
-    if (bundles.common && bundles.common.length) {
+    if (Array.isArray(bundles.common) && bundles.common.length) {
       console.log('');
       console.log(`Common skills (curated): ${bundles.common.join(', ')}`);
     }
@@ -595,6 +673,10 @@ if (require.main === module) {
     resolveSkillId,
     resolveSkillPath,
     resolveTargetDir,
+    checkDir,
+    formatDirStatus,
+    checkJsonArtifact,
+    catalogRepairHint,
     scoreSkill,
     truncate,
     parseLimit,

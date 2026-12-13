@@ -38,6 +38,21 @@ test('update an invalid skill name exits non-zero', () => {
   }
 });
 
+test('update rejects excess positional arguments instead of silently ignoring them', () => {
+  const cwd = tmpDir();
+  try {
+    runCli(['install', 'python-pro'], { cwd });
+    const marker = path.join(cwd, '.agent', 'skills', 'python-pro', 'LOCAL_EDIT.txt');
+    fs.writeFileSync(marker, 'mine');
+    const r = runCli(['update', 'python-pro', 'bash-pro'], { cwd });
+    assert.notStrictEqual(r.code, 0);
+    assert.match(r.stderr, /too many arguments/i);
+    assert.ok(fs.existsSync(marker), 'excess-argument error must not mutate installed skills');
+  } finally {
+    rmDir(cwd);
+  }
+});
+
 test('update replaces the installed directory and removes obsolete files', () => {
   const cwd = tmpDir();
   try {

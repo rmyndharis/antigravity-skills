@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { scoreSkill } = require('../bin/cli.js');
 const { tokenize, unique } = require('../lib/skill-utils');
+const { runCli } = require('./helpers');
 
 function score(skill, query) {
   return scoreSkill(skill, unique(tokenize(query)));
@@ -37,4 +38,35 @@ test('scoreSkill matches word prefixes only for tokens of four or more character
   const skill = { id: 'k8s-manifest-generator', name: 'k8s-manifest-generator', description: 'Create Kubernetes manifests.', tags: [] };
   assert.ok(score(skill, 'kube') > 0);
   assert.strictEqual(score(skill, 'kub'), 0);
+});
+
+test('search CLI supports single-word, multi-word, limit, and no-match queries', () => {
+  const k8s = runCli(['search', 'kubernetes', '--limit', '3']);
+  assert.strictEqual(k8s.code, 0, k8s.stderr);
+  assert.match(k8s.stdout, /Search results \(3\)/);
+
+  const multi = runCli(['search', 'python', 'packaging', '--limit', '1']);
+  assert.strictEqual(multi.code, 0, multi.stderr);
+  assert.match(multi.stdout, /- python-packaging/);
+
+  const miss = runCli(['search', 'xyzzyplugh']);
+  assert.strictEqual(miss.code, 0, miss.stderr);
+  assert.match(miss.stdout, /No matching skills found/);
+});
+
+test('list and stats CLI commands report catalog inventory and reject excess arguments', () => {
+  const list = runCli(['list']);
+  assert.strictEqual(list.code, 0, list.stderr);
+  assert.match(list.stdout, /- python-pro/);
+  assert.match(list.stdout, /Total: \d+ skills/);
+
+  const listExtra = runCli(['list', 'unexpected']);
+  assert.notStrictEqual(listExtra.code, 0);
+  assert.match(listExtra.stderr, /too many arguments/i);
+
+  const stats = runCli(['stats']);
+  assert.strictEqual(stats.code, 0, stats.stderr);
+  assert.match(stats.stdout, /Total skills: \d+/);
+  assert.match(stats.stdout, /Category counts:/);
+  assert.match(stats.stdout, /- development:/);
 });
