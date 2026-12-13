@@ -4,6 +4,10 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- GitHub Actions workflow (`publish.yml`) to publish releases to npm via OIDC Trusted Publishing with provenance.
+
 ## [2.0.1] - 2026-12-13
 
 ### Changed
