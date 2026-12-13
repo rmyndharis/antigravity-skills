@@ -4,6 +4,23 @@ All notable changes to this project are documented here. This project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- `ag-skills` rejects excess positional arguments instead of silently ignoring them, and `search` accepts unquoted multi-word queries.
+- Catalog tags expand common ecosystem synonyms (`kubernetes`/`k8s`, `go`/`golang`, `python` frameworks, `testing`, `postgres`, `node`) and ensure every skill has at least one tag.
+- Skill validation rejects `[Extended thinking:]` notes in Markdown bodies and enforces the 64-character limit on folder names when `name` is omitted.
+- CI workflow declares `permissions: contents: read`.
+
+### Fixed
+
+- `installSkill` resolves paths before `lstat` so trailing separators or dot segments cannot bypass symlink checks, and uses canonical basenames for lock and staging paths.
+- `doctor` distinguishes non-directory files and broken symlinks from missing directories, styles `NOT WRITABLE` in red, handles unreadable vaults without crashing, and validates JSON catalog files.
+- `list`, `search`, and `stats` exit non-zero cleanly when the vault cannot be read, and `install --bundle` checks `Object.hasOwn` before reading bundle definitions.
+- `normalize-frontmatter` coerces non-string `metadata` entries, avoids prototype collisions, preserves blank lines after frontmatter, and skips unchanged skills.
+- `CATALOG.md` generation collapses newlines and escapes pipes across all columns, and aligns categories for payment, Web3, AI review, and API mock skills.
+- `validate-chart.sh` uses `--dry-run=client` and exits non-zero when `helm dependency list` fails.
+- Updated outdated GitHub Actions and embedding model examples in skills, aligned `/conductor-*` commands and skill prose, and added `## Safety` guidance to `database-migration`, `git-advanced-workflows`, and `gitlab-ci-patterns`.
+
 ## [2.0.0] - 2026-11-07
 
 ### Added
