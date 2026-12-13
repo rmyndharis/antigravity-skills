@@ -1,6 +1,6 @@
 {
   "name": "@rmyndharis/antigravity-skills",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "The Antigravity Skill Vault CLI - Install agent skills to your workspace",
   "bin": {
     "ag-skills": "./bin/cli.js"
