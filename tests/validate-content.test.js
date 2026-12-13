@@ -116,3 +116,90 @@ test('Claude Code-only syntax fails validation in entrypoints and playbooks', t 
   assert.match(result.stderr, /Claude Code-only syntax.*SKILL\.md/);
   assert.match(result.stderr, /Claude Code-only syntax.*playbook\.md/);
 });
+
+test('[Extended thinking:] notes fail validation in entrypoints and playbooks', t => {
+  const f = fixture(t, '---\nname: sample\ndescription: Example.\n---\n[Extended thinking: Internal note.]\n' + BODY);
+  fs.mkdirSync(path.join(f.skill, 'resources'));
+  fs.writeFileSync(path.join(f.skill, 'resources', 'playbook.md'), '[Extended thinking: Playbook note.]\n');
+  const result = f.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Claude Code-only syntax.*SKILL\.md/);
+  assert.match(result.stderr, /Claude Code-only syntax.*playbook\.md/);
+});
+
+test('validator keeps $ARGUMENTS and Task tool case-sensitive while rejecting [Extended thinking:] case-insensitively', t => {
+  const ok = fixture(
+    t,
+    '---\nname: sample\ndescription: Document $arguments handling cleanly.\n---\n'
+      + BODY
+      + '\nUse a task tool such as Make or Just.\n```php\n$arguments = ["a", "b"];\n```\n',
+  );
+  assert.equal(ok.run().status, 0, 'lowercase $arguments and "task tool" must not fail validation');
+
+  const badCase = fixture(t, '---\nname: sample\ndescription: Example.\n---\n[extended thinking: Lowercase note.]\n' + BODY);
+  assert.equal(badCase.run().status, 1);
+});
+
+test('folder names longer than 64 characters fail validation even when name is omitted', t => {
+  const longId = 'a'.repeat(65);
+  const f = fixture(t, '---\ndescription: Valid description.\n---\n' + BODY);
+  const longDir = path.join(f.root, 'skills', longId);
+  fs.renameSync(f.skill, longDir);
+  const result = f.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Folder name must be <= 64 characters/);
+});
+
+test('normalizeSkill normalizes legacy fields, coerces non-string metadata, and is idempotent', t => {
+  const f = fixture(
+    t,
+    '---\nname: sample\ndescription: Valid description.\ntools: [Read, Bash]\ntags: [python, api]\nauthor: team\nconstructor: custom\nmetadata:\n  count: 42\n  tags: [api, web]\n---\n' + BODY,
+  );
+  const skillsDir = path.join(f.root, 'skills');
+  assert.equal(normalizeSkill('sample', skillsDir), true);
+
+  const afterFirst = fs.readFileSync(path.join(f.skill, 'SKILL.md'), 'utf8');
+  assert.match(afterFirst, /allowed-tools: Read Bash/);
+  assert.match(afterFirst, /count: "42"|count: '42'/);
+  assert.match(afterFirst, /tags: api, web, python/);
+  assert.match(afterFirst, /author: team/);
+  assert.match(afterFirst, /constructor: custom/);
+  assert.doesNotMatch(afterFirst, /native code/);
+  assert.match(afterFirst, /---\n\n## Use this skill when/, 'blank line after closing frontmatter must be preserved');
+  assert.equal(f.run().status, 0, 'normalized skill should pass strict validation');
+
+  // Re-running on an already-normalized skill with metadata and allowed-tools must be a no-op.
+  assert.equal(normalizeSkill('sample', skillsDir), false);
+  assert.equal(fs.readFileSync(path.join(f.skill, 'SKILL.md'), 'utf8'), afterFirst);
+});
+
+test('validate-chart.sh uses client dry-run and exits non-zero when dependency checks fail', { skip: process.platform === 'win32' }, t => {
+  const root = tmpDir();
+  t.after(() => rmDir(root));
+  const binDir = path.join(root, 'bin');
+  const chartDir = path.join(root, 'chart');
+  const logFile = path.join(root, 'helm.log');
+  fs.mkdirSync(binDir);
+  fs.mkdirSync(path.join(chartDir, 'templates'), { recursive: true });
+  fs.writeFileSync(path.join(chartDir, 'Chart.yaml'), 'name: demo\nversion: 1.0.0\nappVersion: "1.0.0"\ndependencies:\n  - name: dep\n');
+  fs.writeFileSync(path.join(chartDir, 'values.yaml'), 'replicaCount: 1\n');
+
+  const helmStub = path.join(binDir, 'helm');
+  fs.writeFileSync(
+    helmStub,
+    `#!/bin/sh\necho "$@" >> "${logFile}"\nif [ "$1" = "dependency" ] && [ "$FAIL_DEPS" = "1" ]; then exit 1; fi\nexit 0\n`,
+    { mode: 0o755 },
+  );
+
+  const script = path.join(ROOT, 'skills', 'helm-chart-scaffolding', 'scripts', 'validate-chart.sh');
+  const env = { ...process.env, PATH: `${binDir}:${process.env.PATH}` };
+
+  const failRes = spawnSync('bash', [script, chartDir], { env: { ...env, FAIL_DEPS: '1' }, encoding: 'utf8' });
+  assert.equal(failRes.status, 1);
+  assert.doesNotMatch(failRes.stdout, /All validations passed/);
+
+  const okRes = spawnSync('bash', [script, chartDir], { env, encoding: 'utf8' });
+  assert.equal(okRes.status, 0, okRes.stderr);
+  assert.match(okRes.stdout, /All validations passed/);
+  assert.match(fs.readFileSync(logFile, 'utf8'), /install test-release .* --dry-run=client --debug/);
+});

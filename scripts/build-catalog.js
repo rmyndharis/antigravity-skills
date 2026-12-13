@@ -28,8 +28,33 @@ const TAG_STOPWORDS = new Set([
   'tools', 'tool', 'project', 'projects', 'guide', 'management', 'engineer', 'architect', 'developer',
   'specialist', 'assistant', 'analysis', 'review', 'reviewer', 'automation', 'orchestration', 'scaffold',
   'scaffolding', 'implementation', 'strategy', 'context', 'feature', 'features', 'smart',
-  'system', 'systems', 'design', 'development', 'test', 'testing',
+  'system', 'systems', 'design', 'development', 'test',
 ]);
+
+const FALLBACK_TAG_STOPWORDS = new Set([
+  'pro', 'expert', 'patterns', 'pattern', 'review', 'reviewer', 'guide', 'templates', 'template',
+]);
+
+const FALLBACK_TAG_MAP = {
+  architect: 'architecture',
+};
+
+const TAG_EXPANSIONS = {
+  k8s: ['kubernetes'],
+  kubernetes: ['k8s'],
+  helm: ['kubernetes', 'k8s'],
+  go: ['golang'],
+  golang: ['go'],
+  django: ['python'],
+  fastapi: ['python'],
+  uv: ['python'],
+  test: ['testing'],
+  tdd: ['testing'],
+  e2e: ['testing'],
+  bats: ['testing'],
+  postgresql: ['postgres', 'sql'],
+  nodejs: ['node', 'javascript'],
+};
 
 const CATEGORY_RULES = [
   {
@@ -66,6 +91,7 @@ const CATEGORY_RULES = [
       'code', 'codebase', 'refactoring', 'debug', 'debugging', 'diagnostics', 'deps', 'dependency',
       'framework', 'documentation', 'doc',
       'arm', 'cortex', 'error', 'git', 'tailwind', 'ui', 'ux', 'graphql', 'bazel',
+      'payment', 'stripe', 'paypal', 'billing', 'blockchain', 'nft', 'defi',
     ],
   },
   {
@@ -173,13 +199,32 @@ function normalizeTokens(tokens) {
 
 function deriveTags(skill) {
   let tags = Array.isArray(skill.tags) ? skill.tags : [];
-  tags = tags.map(tag => tag.toLowerCase()).filter(Boolean);
+  tags = tags.map(tag => String(tag).trim().toLowerCase()).filter(Boolean);
 
   if (!tags.length) {
-    tags = skill.id
+    const rawTokens = skill.id
       .split('-')
       .map(tag => tag.toLowerCase())
-      .filter(tag => tag && !TAG_STOPWORDS.has(tag));
+      .filter(Boolean);
+    const derived = [];
+    for (const token of rawTokens) {
+      if (!TAG_STOPWORDS.has(token)) derived.push(token);
+      if (Object.hasOwn(TAG_EXPANSIONS, token)) derived.push(...TAG_EXPANSIONS[token]);
+    }
+    if (!derived.length) {
+      for (const token of rawTokens) {
+        if (FALLBACK_TAG_STOPWORDS.has(token)) continue;
+        derived.push(Object.hasOwn(FALLBACK_TAG_MAP, token) ? FALLBACK_TAG_MAP[token] : token);
+      }
+    }
+    tags = derived.length ? derived : rawTokens;
+  } else {
+    const expanded = [];
+    for (const tag of tags) {
+      expanded.push(tag);
+      if (Object.hasOwn(TAG_EXPANSIONS, tag)) expanded.push(...TAG_EXPANSIONS[tag]);
+    }
+    tags = expanded;
   }
 
   return normalizeTokens(tags);
@@ -188,7 +233,8 @@ function deriveTags(skill) {
 function detectCategory(skill, tags) {
   if (['antigravity-skills-manager', 'context-driven-development', 'mermaid-expert'].includes(skill.id)) return 'workflow';
   if (skill.id.startsWith('c4-') || skill.id === 'architect-review') return 'architecture';
-  if (skill.id === 'comprehensive-review-full-review') return 'development';
+  if (['comprehensive-review-full-review', 'code-review-ai-ai-review', 'performance-testing-review-ai-review'].includes(skill.id)) return 'development';
+  if (skill.id === 'api-testing-observability-api-mock') return 'testing';
   if (skill.id.startsWith('startup-')) return 'business';
   // Prefer the skill's identity to incidental examples in its description.
   for (const tokens of [tokenize(skill.id), tags, tokenize(skill.description)]) {
@@ -263,6 +309,10 @@ function buildBundles(skills, definitions = BUNDLES) {
   return { bundles, common };
 }
 
+function escapeTableCell(value) {
+  return String(value || '').replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|');
+}
+
 function renderCatalogMarkdown(catalog) {
   const lines = [];
   lines.push('# Skill Catalog');
@@ -279,9 +329,9 @@ function renderCatalogMarkdown(catalog) {
     lines.push('| --- | --- | --- | --- |');
 
     for (const skill of grouped) {
-      const description = truncate(skill.description, 160).replace(/\|/g, '\\|');
-      const tags = skill.tags.join(', ');
-      const triggers = skill.triggers.join(', ');
+      const description = escapeTableCell(truncate(String(skill.description || '').replace(/\s+/g, ' ').trim(), 160));
+      const tags = escapeTableCell((skill.tags || []).join(', '));
+      const triggers = escapeTableCell((skill.triggers || []).join(', '));
       lines.push(`| \`${skill.id}\` | ${description} | ${tags} | ${triggers} |`);
     }
 
@@ -354,4 +404,6 @@ module.exports = {
   buildBundles,
   buildCatalog,
   computeArtifacts,
+  deriveTags,
+  renderCatalogMarkdown,
 };

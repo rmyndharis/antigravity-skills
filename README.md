@@ -98,15 +98,15 @@ All 307 skills live flat under `skills/` and are indexed into 9 categories:
 
 | Category | Skills | Examples |
 | -------- | ------ | -------- |
-| `development` | 104 | `python-pro`, `typescript-pro`, `rust-pro`, `golang-pro`, `fastapi-pro`, `nextjs-app-router-patterns` |
-| `infrastructure` | 41 | `kubernetes-architect`, `helm-chart-scaffolding`, `terraform-module-library`, `gitops-workflow`, `cloud-architect` |
-| `data-ai` | 38 | `data-engineer`, `spark-optimization`, `dbt-transformation-patterns`, `rag-implementation`, `prompt-engineering-patterns` |
-| `business` | 32 | `business-analyst`, `customer-support`, `content-marketer`, `competitive-landscape`, `backtesting-frameworks` |
-| `security` | 31 | `security-auditor`, `sast-configuration`, `security-scanning-security-hardening`, `threat-modeling-expert`, `auth-implementation-patterns` |
-| `workflow` | 20 | `conductor-implement`, `antigravity-skills-manager`, `full-stack-orchestration-full-stack-feature`, `workflow-orchestration-patterns`, `changelog-automation` |
+| `development` | 113 | `python-pro`, `typescript-pro`, `rust-pro`, `golang-pro`, `fastapi-pro`, `nextjs-app-router-patterns` |
+| `infrastructure` | 40 | `kubernetes-architect`, `helm-chart-scaffolding`, `terraform-module-library`, `gitops-workflow`, `cloud-architect` |
+| `data-ai` | 36 | `data-engineer`, `spark-optimization`, `dbt-transformation-patterns`, `rag-implementation`, `prompt-engineering-patterns` |
+| `business` | 31 | `business-analyst`, `customer-support`, `content-marketer`, `competitive-landscape`, `backtesting-frameworks` |
+| `security` | 29 | `security-auditor`, `sast-configuration`, `security-scanning-security-hardening`, `threat-modeling-expert`, `auth-implementation-patterns` |
+| `workflow` | 19 | `conductor-implement`, `antigravity-skills-manager`, `full-stack-orchestration-full-stack-feature`, `workflow-orchestration-patterns`, `changelog-automation` |
 | `architecture` | 18 | `architecture-patterns`, `c4-architecture-c4-architecture`, `microservices-patterns`, `architecture-decision-records` |
-| `testing` | 13 | `e2e-testing-patterns`, `tdd-workflows-tdd-cycle`, `unit-testing-test-generate`, `bats-testing-patterns` |
-| `general` | 10 | `accessibility-compliance-accessibility-audit`, `article-illustrations`, `context-management-context-save` |
+| `testing` | 14 | `e2e-testing-patterns`, `tdd-workflows-tdd-cycle`, `unit-testing-test-generate`, `bats-testing-patterns` |
+| `general` | 7 | `accessibility-compliance-accessibility-audit`, `article-illustrations`, `context-management-context-save` |
 
 ### Generated catalog artifacts
 

@@ -258,17 +258,18 @@
       "id": "api-testing-observability-api-mock",
       "name": "api-testing-observability-api-mock",
       "description": "Design realistic API mock services that simulate real API behavior for development, testing, and demos, enabling parallel development. Use when a team needs mocks for an API that is unavailable, unstable, or still being built.",
-      "category": "infrastructure",
+      "category": "testing",
       "tags": [
         "api",
+        "testing",
         "observability",
         "mock"
       ],
       "triggers": [
         "api",
+        "testing",
         "observability",
         "mock",
-        "testing",
         "realistic",
         "simulate",
         "real",
@@ -310,13 +311,15 @@
       "name": "architect-review",
       "description": "Master software architect specializing in modern architecture patterns, clean architecture, microservices, event-driven systems, and DDD. Reviews system designs and code changes for architectural integrity, scalability, and maintainability. Use for architectural decisions.",
       "category": "architecture",
-      "tags": [],
+      "tags": [
+        "architecture"
+      ],
       "triggers": [
+        "architecture",
         "architect",
         "review",
         "software",
         "specializing",
-        "architecture",
         "clean",
         "microservices",
         "event",
@@ -655,7 +658,8 @@
       "description": "Master Bash Automated Testing System (Bats) for comprehensive shell script testing. Use when writing tests for shell scripts, CI/CD pipelines, or requiring test-driven development of shell utilities.",
       "category": "testing",
       "tags": [
-        "bats"
+        "bats",
+        "testing"
       ],
       "triggers": [
         "bats",
@@ -703,7 +707,7 @@
       "id": "billing-automation",
       "name": "billing-automation",
       "description": "Build automated billing systems for recurring payments, invoicing, subscription lifecycle, and dunning management. Use when implementing subscription billing, automating invoicing, or managing recurring payment systems.",
-      "category": "workflow",
+      "category": "development",
       "tags": [
         "billing"
       ],
@@ -751,7 +755,7 @@
       "id": "blockchain-developer",
       "name": "blockchain-developer",
       "description": "Build production-ready Web3 applications, smart contracts, and decentralized systems. Implements DeFi protocols, NFT platforms, DAOs, and enterprise blockchain integrations. Use for smart contracts, Web3 apps, DeFi protocols, or blockchain infrastructure.",
-      "category": "general",
+      "category": "development",
       "tags": [
         "blockchain"
       ],
@@ -1153,7 +1157,7 @@
       "id": "code-review-ai-ai-review",
       "name": "code-review-ai-ai-review",
       "description": "Combine static analysis with model-assisted code review to assess security, performance, correctness, and architecture. Use when designing review automation or reviewing complex changes.",
-      "category": "data-ai",
+      "category": "development",
       "tags": [
         "code",
         "ai"
@@ -2071,6 +2075,7 @@
         "sql",
         "migrations",
         "postgresql",
+        "postgres",
         "mysql",
         "flyway",
         "liquibase",
@@ -2082,14 +2087,14 @@
         "sql",
         "migrations",
         "postgresql",
+        "postgres",
         "mysql",
         "flyway",
         "liquibase",
         "alembic",
         "zero-downtime",
         "zero",
-        "downtime",
-        "server"
+        "downtime"
       ],
       "path": "skills/database-migrations-sql-migrations/SKILL.md"
     },
@@ -2220,7 +2225,7 @@
       "id": "defi-protocol-templates",
       "name": "defi-protocol-templates",
       "description": "Implement DeFi protocols with production-ready templates for staking, AMMs, governance, and lending systems. Use when building decentralized finance applications or smart contract protocols.",
-      "category": "business",
+      "category": "development",
       "tags": [
         "defi",
         "protocol"
@@ -2451,10 +2456,12 @@
       "description": "Master Django 5.x with async views, DRF, Celery, and Django Channels. Build scalable web applications with proper architecture, testing, and deployment. Use for Django development, ORM optimization, or complex Django patterns.",
       "category": "development",
       "tags": [
-        "django"
+        "django",
+        "python"
       ],
       "triggers": [
         "django",
+        "python",
         "pro",
         "async",
         "views",
@@ -2464,8 +2471,7 @@
         "scalable",
         "web",
         "applications",
-        "proper",
-        "architecture"
+        "proper"
       ],
       "path": "skills/django-pro/SKILL.md"
     },
@@ -2600,7 +2606,8 @@
       "description": "Master end-to-end testing with Playwright and Cypress to build reliable test suites that catch bugs, improve confidence, and enable fast deployment. Use when implementing E2E tests, debugging flaky tests, or establishing testing standards.",
       "category": "testing",
       "tags": [
-        "e2e"
+        "e2e",
+        "testing"
       ],
       "triggers": [
         "e2e",
@@ -2952,10 +2959,12 @@
       "description": "Build high-performance async APIs with FastAPI, SQLAlchemy 2.0, and Pydantic V2. Master microservices, WebSockets, and modern Python async patterns. Use for FastAPI development, async optimization, or API architecture.",
       "category": "development",
       "tags": [
-        "fastapi"
+        "fastapi",
+        "python"
       ],
       "triggers": [
         "fastapi",
+        "python",
         "pro",
         "high",
         "performance",
@@ -2965,8 +2974,7 @@
         "pydantic",
         "v2",
         "microservices",
-        "websockets",
-        "python"
+        "websockets"
       ],
       "path": "skills/fastapi-pro/SKILL.md"
     },
@@ -2976,10 +2984,12 @@
       "description": "Create production-ready FastAPI projects with async patterns, dependency injection, and comprehensive error handling. Use when building new FastAPI applications or setting up backend API projects.",
       "category": "development",
       "tags": [
-        "fastapi"
+        "fastapi",
+        "python"
       ],
       "triggers": [
         "fastapi",
+        "python",
         "async",
         "dependency",
         "injection",
@@ -2989,8 +2999,7 @@
         "new",
         "applications",
         "setting",
-        "up",
-        "backend"
+        "up"
       ],
       "path": "skills/fastapi-templates/SKILL.md"
     },
@@ -3462,10 +3471,12 @@
       "category": "development",
       "tags": [
         "go",
+        "golang",
         "concurrency"
       ],
       "triggers": [
         "go",
+        "golang",
         "concurrency",
         "goroutines",
         "channels",
@@ -3475,8 +3486,7 @@
         "building",
         "concurrent",
         "applications",
-        "implementing",
-        "worker"
+        "implementing"
       ],
       "path": "skills/go-concurrency-patterns/SKILL.md"
     },
@@ -3511,12 +3521,13 @@
       "description": "Master Go 1.21+ with modern patterns, advanced concurrency, performance optimization, and production-ready microservices. Expert in the latest Go ecosystem including generics, workspaces, and cutting-edge frameworks. Use for Go development, architecture design, or performance optimization.",
       "category": "development",
       "tags": [
-        "golang"
+        "golang",
+        "go"
       ],
       "triggers": [
         "golang",
-        "pro",
         "go",
+        "pro",
         "21",
         "concurrency",
         "performance",
@@ -3609,21 +3620,23 @@
       "category": "infrastructure",
       "tags": [
         "helm",
+        "kubernetes",
+        "k8s",
         "chart"
       ],
       "triggers": [
         "helm",
+        "kubernetes",
+        "k8s",
         "chart",
         "scaffolding",
         "organize",
         "charts",
         "templating",
         "packaging",
-        "kubernetes",
         "applications",
         "reusable",
-        "configurations",
-        "creating"
+        "configurations"
       ],
       "path": "skills/helm-chart-scaffolding/SKILL.md"
     },
@@ -3931,7 +3944,8 @@
       "description": "Implement comprehensive testing strategies using Jest, Vitest, and Testing Library for unit tests, integration tests, and end-to-end testing with mocking, fixtures, and test-driven development. Use when writing JavaScript/TypeScript tests, setting up test infrastructure, or implementing TDD/BDD workflows.",
       "category": "development",
       "tags": [
-        "javascript"
+        "javascript",
+        "testing"
       ],
       "triggers": [
         "javascript",
@@ -4005,14 +4019,15 @@
       "category": "infrastructure",
       "tags": [
         "k8s",
+        "kubernetes",
         "manifest",
         "generator"
       ],
       "triggers": [
         "k8s",
+        "kubernetes",
         "manifest",
         "generator",
-        "kubernetes",
         "manifests",
         "deployments",
         "configmaps",
@@ -4031,14 +4046,15 @@
       "category": "security",
       "tags": [
         "k8s",
+        "kubernetes",
         "security",
         "policies"
       ],
       "triggers": [
         "k8s",
+        "kubernetes",
         "security",
         "policies",
-        "kubernetes",
         "including",
         "networkpolicy",
         "pod",
@@ -4081,10 +4097,12 @@
       "description": "Expert Kubernetes architect specializing in cloud-native infrastructure, advanced GitOps workflows (ArgoCD/Flux), and enterprise container orchestration. Masters EKS/AKS/GKE, service mesh (Istio/Linkerd), progressive delivery, multi-tenancy, and platform engineering. Handles security, observability, cost optimization, and developer experience. Use for K8s architecture, GitOps implementation, or cloud-native platform design.",
       "category": "infrastructure",
       "tags": [
-        "kubernetes"
+        "kubernetes",
+        "k8s"
       ],
       "triggers": [
         "kubernetes",
+        "k8s",
         "architect",
         "specializing",
         "cloud",
@@ -4094,8 +4112,7 @@
         "argocd",
         "flux",
         "enterprise",
-        "container",
-        "orchestration"
+        "container"
       ],
       "path": "skills/kubernetes-architect/SKILL.md"
     },
@@ -4834,7 +4851,7 @@
       "id": "nft-standards",
       "name": "nft-standards",
       "description": "Implement NFT standards (ERC-721, ERC-1155) with proper metadata handling, minting strategies, and marketplace integration. Use when creating NFT contracts, building NFT marketplaces, or implementing digital asset systems.",
-      "category": "general",
+      "category": "development",
       "tags": [
         "nft",
         "standards"
@@ -4862,12 +4879,15 @@
       "category": "development",
       "tags": [
         "nodejs",
+        "node",
+        "javascript",
         "backend"
       ],
       "triggers": [
         "nodejs",
-        "backend",
         "node",
+        "javascript",
+        "backend",
         "js",
         "express",
         "fastify",
@@ -4875,8 +4895,7 @@
         "middleware",
         "error",
         "handling",
-        "authentication",
-        "database"
+        "authentication"
       ],
       "path": "skills/nodejs-backend-patterns/SKILL.md"
     },
@@ -5039,7 +5058,7 @@
       "id": "payment-integration",
       "name": "payment-integration",
       "description": "Integrate Stripe, PayPal, and payment processors. Handles checkout flows, subscriptions, webhooks, and PCI compliance. Use when implementing payments, billing, or subscription features.",
-      "category": "security",
+      "category": "development",
       "tags": [
         "payment",
         "integration"
@@ -5064,7 +5083,7 @@
       "id": "paypal-integration",
       "name": "paypal-integration",
       "description": "Integrate PayPal payment processing with support for express checkout, subscriptions, and refund management. Use when implementing PayPal payments, processing online transactions, or building e-commerce checkout flows.",
-      "category": "general",
+      "category": "development",
       "tags": [
         "paypal",
         "integration"
@@ -5138,15 +5157,16 @@
       "id": "performance-testing-review-ai-review",
       "name": "performance-testing-review-ai-review",
       "description": "Combine static analysis with model-assisted code review to assess security, performance, correctness, and architecture. Use when designing review automation or reviewing complex changes.",
-      "category": "data-ai",
+      "category": "development",
       "tags": [
         "performance",
+        "testing",
         "ai"
       ],
       "triggers": [
         "performance",
-        "ai",
         "testing",
+        "ai",
         "review",
         "combine",
         "static",
@@ -5166,14 +5186,15 @@
       "category": "testing",
       "tags": [
         "performance",
+        "testing",
         "multi",
         "agent"
       ],
       "triggers": [
         "performance",
+        "testing",
         "multi",
         "agent",
-        "testing",
         "review",
         "coordinate",
         "specialized",
@@ -5240,10 +5261,14 @@
       "description": "Design a PostgreSQL-specific schema. Covers best-practices, data types, indexing, constraints, performance patterns, and advanced features",
       "category": "data-ai",
       "tags": [
-        "postgresql"
+        "postgresql",
+        "postgres",
+        "sql"
       ],
       "triggers": [
         "postgresql",
+        "postgres",
+        "sql",
         "specific",
         "schema",
         "covers",
@@ -5510,7 +5535,8 @@
       "description": "Implement comprehensive testing strategies with pytest, fixtures, mocking, and test-driven development. Use when writing Python tests, setting up test suites, or implementing testing best practices.",
       "category": "development",
       "tags": [
-        "python"
+        "python",
+        "testing"
       ],
       "triggers": [
         "python",
@@ -5931,7 +5957,8 @@
       "category": "testing",
       "tags": [
         "screen",
-        "reader"
+        "reader",
+        "testing"
       ],
       "triggers": [
         "screen",
@@ -6818,7 +6845,7 @@
       "id": "stripe-integration",
       "name": "stripe-integration",
       "description": "Implement Stripe payment processing for robust, PCI-compliant payment flows including checkout, subscriptions, and webhooks. Use when integrating Stripe payments, building subscription systems, or implementing secure checkout flows.",
-      "category": "security",
+      "category": "development",
       "tags": [
         "stripe",
         "integration"
@@ -6894,10 +6921,12 @@
       "category": "testing",
       "tags": [
         "tdd",
+        "testing",
         "orchestrator"
       ],
       "triggers": [
         "tdd",
+        "testing",
         "orchestrator",
         "specializing",
         "red",
@@ -6907,8 +6936,7 @@
         "multi",
         "agent",
         "coordination",
-        "test",
-        "driven"
+        "test"
       ],
       "path": "skills/tdd-orchestrator/SKILL.md"
     },
@@ -6919,10 +6947,12 @@
       "category": "testing",
       "tags": [
         "tdd",
+        "testing",
         "cycle"
       ],
       "triggers": [
         "tdd",
+        "testing",
         "cycle",
         "coordinate",
         "test",
@@ -6932,8 +6962,7 @@
         "failing",
         "tests",
         "through",
-        "refactoring",
-        "validation"
+        "refactoring"
       ],
       "path": "skills/tdd-workflows-tdd-cycle/SKILL.md"
     },
@@ -6944,10 +6973,12 @@
       "category": "testing",
       "tags": [
         "tdd",
+        "testing",
         "green"
       ],
       "triggers": [
         "tdd",
+        "testing",
         "green",
         "minimal",
         "code",
@@ -6966,10 +6997,12 @@
       "category": "testing",
       "tags": [
         "tdd",
+        "testing",
         "red"
       ],
       "triggers": [
         "tdd",
+        "testing",
         "red",
         "generate",
         "failing",
@@ -6990,10 +7023,12 @@
       "category": "testing",
       "tags": [
         "tdd",
+        "testing",
         "refactor"
       ],
       "triggers": [
         "tdd",
+        "testing",
         "refactor",
         "code",
         "while",
@@ -7003,8 +7038,7 @@
         "behavior",
         "during",
         "phase",
-        "remove",
-        "duplication"
+        "remove"
       ],
       "path": "skills/tdd-workflows-tdd-refactor/SKILL.md"
     },
@@ -7118,7 +7152,8 @@
       "category": "development",
       "tags": [
         "temporal",
-        "python"
+        "python",
+        "testing"
       ],
       "triggers": [
         "temporal",
@@ -7192,9 +7227,11 @@
       "description": "Master AI-powered test automation with modern frameworks, self-healing tests, and comprehensive quality engineering. Build scalable testing strategies with advanced CI/CD integration. Use for testing automation or quality assurance.",
       "category": "testing",
       "tags": [
+        "testing",
         "automator"
       ],
       "triggers": [
+        "testing",
         "automator",
         "test",
         "ai",
@@ -7205,8 +7242,7 @@
         "healing",
         "tests",
         "quality",
-        "engineering",
-        "scalable"
+        "engineering"
       ],
       "path": "skills/test-automator/SKILL.md"
     },
@@ -7443,12 +7479,13 @@
       "category": "testing",
       "tags": [
         "unit",
+        "testing",
         "generate"
       ],
       "triggers": [
         "unit",
-        "generate",
         "testing",
+        "generate",
         "test",
         "maintainable",
         "tests",
@@ -7516,15 +7553,16 @@
       "category": "development",
       "tags": [
         "uv",
+        "python",
         "package",
         "manager"
       ],
       "triggers": [
         "uv",
+        "python",
         "package",
         "manager",
         "fast",
-        "python",
         "dependency",
         "virtual",
         "environments",
@@ -7617,7 +7655,8 @@
       "description": "Test smart contracts comprehensively using Hardhat and Foundry with unit tests, integration tests, and mainnet forking. Use when testing Solidity contracts, setting up blockchain test suites, or validating DeFi protocols.",
       "category": "testing",
       "tags": [
-        "web3"
+        "web3",
+        "testing"
       ],
       "triggers": [
         "web3",
@@ -7640,8 +7679,12 @@
       "name": "workflow-orchestration-patterns",
       "description": "Design durable workflows with Temporal for distributed systems. Covers workflow vs activity separation, saga patterns, state management, and determinism constraints. Use when building long-running processes, distributed transactions, or microservice orchestration.",
       "category": "workflow",
-      "tags": [],
+      "tags": [
+        "workflow",
+        "orchestration"
+      ],
       "triggers": [
+        "workflow",
         "orchestration",
         "durable",
         "temporal",
@@ -7652,8 +7695,7 @@
         "separation",
         "saga",
         "state",
-        "determinism",
-        "constraints"
+        "determinism"
       ],
       "path": "skills/workflow-orchestration-patterns/SKILL.md"
     },
@@ -7662,8 +7704,11 @@
       "name": "workflow-patterns",
       "description": "Use this skill when implementing tasks according to Conductor's TDD workflow, handling phase checkpoints, managing git commits for tasks, or understanding the verification protocol.",
       "category": "workflow",
-      "tags": [],
+      "tags": [
+        "workflow"
+      ],
       "triggers": [
+        "workflow",
         "skill",
         "implementing",
         "tasks",
@@ -7674,8 +7719,7 @@
         "phase",
         "checkpoints",
         "managing",
-        "git",
-        "commits"
+        "git"
       ],
       "path": "skills/workflow-patterns/SKILL.md"
     }
