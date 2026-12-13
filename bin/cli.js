@@ -62,7 +62,7 @@ function loadCatalog() {
   // No label: a corrupt catalog.json already warns via the _fallback path below; avoid a double warning.
   const catalogExists = fs.existsSync(CATALOG_PATH);
   const catalog = loadJson(CATALOG_PATH);
-  if (catalog && Array.isArray(catalog.skills)) {
+  if (isPlainObject(catalog) && Array.isArray(catalog.skills)) {
     return catalog;
   }
 
@@ -101,12 +101,18 @@ function loadBundles() {
       common: Array.isArray(bundles.common) ? bundles.common : [],
     };
   }
+  if (bundles !== null) {
+    console.warn(chalk.yellow('Warning: bundles.json is present but has an invalid format.'));
+  }
   return { bundles: {}, common: [] };
 }
 
 function loadAliases() {
   const aliases = loadJson(ALIASES_PATH, 'aliases.json');
   if (aliases && isPlainObject(aliases.aliases)) return aliases.aliases;
+  if (aliases !== null) {
+    console.warn(chalk.yellow('Warning: aliases.json is present but has an invalid format.'));
+  }
   return {};
 }
 
@@ -173,32 +179,39 @@ function checkDir(dirPath) {
     fs.lstatSync(dirPath);
   } catch (err) {
     if (err.code === 'ENOENT') {
-      return { exists: false, isDir: false, writable: false };
+      return { exists: false, isDir: false, writable: false, accessible: true };
     }
-    return { exists: true, isDir: false, writable: false };
+    if (err.code === 'EACCES' || err.code === 'EPERM') {
+      return { exists: true, isDir: false, writable: false, accessible: false };
+    }
+    return { exists: true, isDir: false, writable: false, accessible: true };
   }
 
   let stat;
   try {
     stat = fs.statSync(dirPath);
-  } catch {
-    return { exists: true, isDir: false, writable: false };
+  } catch (err) {
+    if (err.code === 'EACCES' || err.code === 'EPERM') {
+      return { exists: true, isDir: false, writable: false, accessible: false };
+    }
+    return { exists: true, isDir: false, writable: false, accessible: true };
   }
 
   if (!stat.isDirectory()) {
-    return { exists: true, isDir: false, writable: false };
+    return { exists: true, isDir: false, writable: false, accessible: true };
   }
 
   try {
     fs.accessSync(dirPath, fs.constants.W_OK);
-    return { exists: true, isDir: true, writable: true };
+    return { exists: true, isDir: true, writable: true, accessible: true };
   } catch {
-    return { exists: true, isDir: true, writable: false };
+    return { exists: true, isDir: true, writable: false, accessible: true };
   }
 }
 
 function formatDirStatus(status) {
   if (!status.exists) return chalk.red('MISSING');
+  if (status.accessible === false) return chalk.red('NOT ACCESSIBLE');
   if (!status.isDir) return chalk.red('NOT A DIRECTORY');
   if (!status.writable) return chalk.red('NOT WRITABLE');
   return chalk.green('OK');
@@ -576,6 +589,8 @@ program
       } catch (err) {
         console.log(`Vault directory: ${SKILLS_SOURCE_DIR} (${chalk.red('NOT READABLE')}: ${err.message})`);
       }
+    } else if (vaultStatus.accessible === false) {
+      console.log(`Vault directory: ${SKILLS_SOURCE_DIR} (${chalk.red('NOT READABLE')})`);
     } else if (vaultStatus.exists) {
       console.log(`Vault directory: ${SKILLS_SOURCE_DIR} (${chalk.red('NOT A DIRECTORY')})`);
     } else {

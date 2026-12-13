@@ -304,3 +304,36 @@ test('trailing separators or dot segments do not bypass symlink destination or s
     assert.equal(fs.existsSync(realDest), false);
   }
 });
+
+test('empty or non-string source and destination paths are rejected without touching cwd', async t => {
+  const { spawnSync } = require('node:child_process');
+  const { root, source, destination } = fixture(t);
+
+  for (const bad of [null, undefined, 123]) {
+    await assert.rejects(installSkill(bad, destination, true), /non-empty string/);
+    await assert.rejects(installSkill(source, bad, true), /non-empty string/);
+  }
+  assertOldInstallation(destination);
+
+  const victimCwd = path.join(root, 'victim-cwd');
+  fs.mkdirSync(victimCwd);
+  fs.writeFileSync(path.join(victimCwd, 'IMPORTANT.txt'), 'keep cwd intact');
+  fs.writeFileSync(path.join(victimCwd, 'SKILL.md'), 'cwd skill');
+
+  const installerModule = path.resolve(__dirname, '..', 'lib', 'install-skill.js');
+  const script = `
+    const assert = require('node:assert/strict');
+    const { installSkill } = require(${JSON.stringify(installerModule)});
+    (async () => {
+      await assert.rejects(installSkill(${JSON.stringify(source)}, '', true), /non-empty string/);
+      await assert.rejects(installSkill('', ${JSON.stringify(destination)}, true), /non-empty string/);
+    })().catch(err => {
+      console.error(err.stack || err.message);
+      process.exit(1);
+    });
+  `;
+  const res = spawnSync(process.execPath, ['-e', script], { cwd: victimCwd, encoding: 'utf8' });
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(fs.readFileSync(path.join(victimCwd, 'IMPORTANT.txt'), 'utf8'), 'keep cwd intact');
+  assertOldInstallation(destination);
+});

@@ -239,15 +239,28 @@ test('list exits non-zero when vault directory is missing and doctor reports cor
     assert.match(fallbackStats.stdout, /Total skills: 1/);
 
     // Broken symlink is reported as NOT A DIRECTORY, not MISSING.
-    const brokenLink = path.join(root, 'broken-link');
-    fs.symlinkSync(path.join(root, 'does-not-exist'), brokenLink);
-    const brokenRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'doctor'], {
-      env: { ...env, AG_SKILLS_DIR: brokenLink },
+    if (process.platform !== 'win32') {
+      const brokenLink = path.join(root, 'broken-link');
+      fs.symlinkSync(path.join(root, 'does-not-exist'), brokenLink);
+      const brokenRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'doctor'], {
+        env: { ...env, AG_SKILLS_DIR: brokenLink },
+        encoding: 'utf8',
+      });
+      assert.strictEqual(brokenRes.status, 0);
+      assert.match(brokenRes.stdout, /AG_SKILLS_DIR override:.*NOT A DIRECTORY/);
+      assert.doesNotMatch(brokenRes.stdout, /AG_SKILLS_DIR override:.*MISSING/);
+    }
+
+    // Invalid JSON shapes in bundles.json and aliases.json warn instead of degrading silently.
+    fs.writeFileSync(path.join(root, 'bundles.json'), '{"bundles":[]}');
+    fs.writeFileSync(path.join(root, 'aliases.json'), '{"aliases":[]}');
+    const badBundleRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'install', '--bundle', 'core-dev'], {
+      env: { ...env, AG_SKILLS_DIR: path.join(root, 'out') },
       encoding: 'utf8',
     });
-    assert.strictEqual(brokenRes.status, 0);
-    assert.match(brokenRes.stdout, /AG_SKILLS_DIR override:.*NOT A DIRECTORY/);
-    assert.doesNotMatch(brokenRes.stdout, /AG_SKILLS_DIR override:.*MISSING/);
+    assert.strictEqual(badBundleRes.status, 1);
+    assert.match(badBundleRes.stderr, /bundles\.json.*invalid format/i);
+    assert.match(badBundleRes.stderr, /aliases\.json.*invalid format/i);
 
     // Unreadable vault directory reports NOT READABLE without crashing.
     if (process.platform !== 'win32' && (!process.getuid || process.getuid() !== 0)) {
@@ -259,6 +272,23 @@ test('list exits non-zero when vault directory is missing and doctor reports cor
         assert.match(unreadRes.stdout, /Vault directory:.*NOT READABLE/);
       } finally {
         fs.chmodSync(skillsDir, 0o755);
+      }
+
+      // Unsearchable parent directory reports NOT ACCESSIBLE rather than NOT A DIRECTORY.
+      const lockedParent = path.join(root, 'locked-parent');
+      const hiddenTarget = path.join(lockedParent, 'skills');
+      fs.mkdirSync(hiddenTarget, { recursive: true });
+      fs.chmodSync(lockedParent, 0o000);
+      try {
+        const accessRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'doctor'], {
+          env: { ...env, AG_SKILLS_DIR: hiddenTarget, FORCE_COLOR: '1' },
+          encoding: 'utf8',
+        });
+        assert.strictEqual(accessRes.status, 0, accessRes.stderr);
+        assert.match(accessRes.stdout, /AG_SKILLS_DIR override:.*\x1b\[31mNOT ACCESSIBLE\x1b\[39m/);
+        assert.doesNotMatch(accessRes.stdout, /AG_SKILLS_DIR override:.*NOT A DIRECTORY/);
+      } finally {
+        fs.chmodSync(lockedParent, 0o755);
       }
     }
   } finally {
