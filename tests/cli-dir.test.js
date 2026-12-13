@@ -127,3 +127,141 @@ test('runCli isolates inherited AG_SKILLS_DIR while permitting explicit override
     rmDir(cwd);
   }
 });
+
+test('doctor distinguishes non-directory files and styles NOT WRITABLE in red, not green', () => {
+  const root = tmpDir();
+  const filePath = path.join(root, 'not-a-dir');
+  fs.writeFileSync(filePath, 'plain file');
+  const roDir = path.join(root, 'readonly');
+  fs.mkdirSync(roDir);
+  try {
+    const fileRes = runCli(['doctor'], { env: { AG_SKILLS_DIR: filePath } });
+    assert.strictEqual(fileRes.code, 0);
+    assert.match(fileRes.stdout, /AG_SKILLS_DIR override:.*NOT A DIRECTORY/);
+    assert.doesNotMatch(fileRes.stdout, /AG_SKILLS_DIR override:.*MISSING/);
+
+    if (process.platform !== 'win32' && (!process.getuid || process.getuid() !== 0)) {
+      fs.chmodSync(roDir, 0o555);
+      const roRes = runCli(['doctor'], { env: { AG_SKILLS_DIR: roDir, FORCE_COLOR: '1' } });
+      assert.strictEqual(roRes.code, 0);
+      assert.match(roRes.stdout, /AG_SKILLS_DIR override:.*\x1b\[31mNOT WRITABLE\x1b\[39m/);
+      assert.doesNotMatch(roRes.stdout, /\x1b\[32mNOT WRITABLE/);
+    }
+  } finally {
+    if (process.platform !== 'win32') {
+      try { fs.chmodSync(roDir, 0o755); } catch {}
+    }
+    rmDir(root);
+  }
+});
+
+test('checkJsonArtifact detects missing, corrupt, invalid-shape, and valid JSON files', () => {
+  const { checkJsonArtifact, catalogRepairHint } = require('../bin/cli.js');
+  const dir = tmpDir();
+  try {
+    const missing = checkJsonArtifact(path.join(dir, 'missing.json'));
+    assert.strictEqual(missing.ok, false);
+    assert.match(missing.label, /MISSING/);
+
+    const corruptPath = path.join(dir, 'corrupt.json');
+    fs.writeFileSync(corruptPath, '{ bad json');
+    const corrupt = checkJsonArtifact(corruptPath);
+    assert.strictEqual(corrupt.ok, false);
+    assert.match(corrupt.label, /INVALID/);
+
+    const badShapePath = path.join(dir, 'bad-shape.json');
+    fs.writeFileSync(badShapePath, '{"skills":"not-an-array"}');
+    const badShape = checkJsonArtifact(badShapePath, d => Array.isArray(d.skills));
+    assert.strictEqual(badShape.ok, false);
+    assert.match(badShape.label, /INVALID/);
+
+    const goodPath = path.join(dir, 'good.json');
+    fs.writeFileSync(goodPath, '{"skills":[]}');
+    const good = checkJsonArtifact(goodPath, d => Array.isArray(d.skills));
+    assert.strictEqual(good.ok, true);
+    assert.match(good.label, /OK/);
+
+    assert.match(catalogRepairHint(dir), /Reinstall @rmyndharis\/antigravity-skills/);
+    assert.match(catalogRepairHint(path.resolve(__dirname, '..')), /npm run build:catalog/);
+  } finally {
+    rmDir(dir);
+  }
+});
+
+test('list exits non-zero when vault directory is missing and doctor reports corrupt JSON', () => {
+  const { spawnSync } = require('node:child_process');
+  const root = tmpDir();
+  const repoRoot = path.resolve(__dirname, '..');
+  try {
+    for (const rel of ['bin/cli.js', 'lib/install-skill.js', 'lib/skill-utils.js', 'package.json']) {
+      const dest = path.join(root, rel);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.copyFileSync(path.join(repoRoot, rel), dest);
+    }
+    fs.writeFileSync(path.join(root, 'catalog.json'), '{ corrupt');
+    const env = { ...process.env, AG_SKILLS_DIR: '', FORCE_COLOR: '0', NODE_PATH: path.join(repoRoot, 'node_modules') };
+
+    const listRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'list'], { env, encoding: 'utf8' });
+    assert.strictEqual(listRes.status, 1);
+    assert.match(listRes.stderr, /Error listing skills:/);
+
+    const docRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'doctor'], { env, encoding: 'utf8' });
+    assert.strictEqual(docRes.status, 0);
+    assert.match(docRes.stdout, /Vault directory:.*MISSING/);
+    assert.match(docRes.stdout, /catalog\.json: INVALID/);
+    assert.match(docRes.stdout, /bundles\.json: MISSING/);
+    assert.match(docRes.stdout, /Reinstall @rmyndharis\/antigravity-skills/);
+
+    const searchRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'search', 'python'], { env, encoding: 'utf8' });
+    assert.strictEqual(searchRes.status, 1);
+    assert.match(searchRes.stderr, /Error searching skills:/);
+    assert.doesNotMatch(searchRes.stderr, /\bat\s+listSkillIds\b/);
+
+    const statsRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'stats'], { env, encoding: 'utf8' });
+    assert.strictEqual(statsRes.status, 1);
+    assert.match(statsRes.stderr, /Error loading catalog stats:/);
+    assert.doesNotMatch(statsRes.stderr, /\bat\s+listSkillIds\b/);
+
+    // Valid skills dir + corrupt catalog + malformed bundles.common falls back cleanly.
+    const demoSkill = path.join(root, 'skills', 'demo-skill');
+    fs.mkdirSync(demoSkill, { recursive: true });
+    fs.writeFileSync(path.join(demoSkill, 'SKILL.md'), '---\nname: demo-skill\ndescription: Demo.\n---\n# Demo\n');
+    fs.writeFileSync(path.join(root, 'bundles.json'), '{"bundles":{},"common":"not-an-array"}');
+
+    const fallbackSearch = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'search', 'demo'], { env, encoding: 'utf8' });
+    assert.strictEqual(fallbackSearch.status, 0, fallbackSearch.stderr);
+    assert.match(fallbackSearch.stderr, /catalog\.json is invalid; using fallback metadata/);
+    assert.match(fallbackSearch.stdout, /- demo-skill/);
+
+    const fallbackStats = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'stats'], { env, encoding: 'utf8' });
+    assert.strictEqual(fallbackStats.status, 0, fallbackStats.stderr);
+    assert.match(fallbackStats.stderr, /catalog\.json is invalid; stats are based on minimal metadata/);
+    assert.match(fallbackStats.stdout, /Total skills: 1/);
+
+    // Broken symlink is reported as NOT A DIRECTORY, not MISSING.
+    const brokenLink = path.join(root, 'broken-link');
+    fs.symlinkSync(path.join(root, 'does-not-exist'), brokenLink);
+    const brokenRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'doctor'], {
+      env: { ...env, AG_SKILLS_DIR: brokenLink },
+      encoding: 'utf8',
+    });
+    assert.strictEqual(brokenRes.status, 0);
+    assert.match(brokenRes.stdout, /AG_SKILLS_DIR override:.*NOT A DIRECTORY/);
+    assert.doesNotMatch(brokenRes.stdout, /AG_SKILLS_DIR override:.*MISSING/);
+
+    // Unreadable vault directory reports NOT READABLE without crashing.
+    if (process.platform !== 'win32' && (!process.getuid || process.getuid() !== 0)) {
+      const skillsDir = path.join(root, 'skills');
+      fs.chmodSync(skillsDir, 0o000);
+      try {
+        const unreadRes = spawnSync(process.execPath, [path.join(root, 'bin', 'cli.js'), 'doctor'], { env, encoding: 'utf8' });
+        assert.strictEqual(unreadRes.status, 0, unreadRes.stderr);
+        assert.match(unreadRes.stdout, /Vault directory:.*NOT READABLE/);
+      } finally {
+        fs.chmodSync(skillsDir, 0o755);
+      }
+    }
+  } finally {
+    rmDir(root);
+  }
+});
