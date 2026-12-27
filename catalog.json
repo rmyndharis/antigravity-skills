@@ -1,5 +1,5 @@
 {
-  "total": 307,
+  "total": 308,
   "skills": [
     {
       "id": "accessibility-compliance-accessibility-audit",
@@ -203,6 +203,32 @@
         "workspace"
       ],
       "path": "skills/antigravity-skills-manager/SKILL.md"
+    },
+    {
+      "id": "antigravity-transcript-audit",
+      "name": "antigravity-transcript-audit",
+      "description": "Use when you need to audit Google Antigravity transcript.jsonl logs and local setup for token usage, batched tool round-trips, conservative USD savings, A/B comparisons, baseline prompt budget, prompt cache drop causes, hooks audit, or transcript redaction.",
+      "category": "data-ai",
+      "tags": [
+        "antigravity",
+        "transcript",
+        "audit"
+      ],
+      "triggers": [
+        "antigravity",
+        "transcript",
+        "audit",
+        "google",
+        "jsonl",
+        "logs",
+        "local",
+        "setup",
+        "token",
+        "usage",
+        "batched",
+        "round"
+      ],
+      "path": "skills/antigravity-transcript-audit/SKILL.md"
     },
     {
       "id": "api-design-principles",

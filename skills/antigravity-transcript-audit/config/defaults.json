@@ -1,0 +1,39 @@
+{
+  "pricing": {
+    "gemini-2.5-flash": { "input": 0.30, "cached": 0.03, "output": 2.50, "cacheCreate": 0.375 },
+    "gemini-2.5-pro":   { "input": 1.25, "cached": 0.125, "output": 10.00, "cacheCreate": 1.5625 },
+    "gemini-3":         { "input": 2.00, "cached": 0.20, "output": 12.00, "cacheCreate": 2.50 },
+    "claude-opus-4":    { "input": 15.00, "cached": 1.50, "output": 75.00, "cacheCreate": 18.75 },
+    "claude-sonnet-4":  { "input": 3.00, "cached": 0.30, "output": 15.00, "cacheCreate": 3.75 },
+    "claude-haiku":     { "input": 0.80, "cached": 0.08, "output": 4.00, "cacheCreate": 1.00 },
+    "gpt-5":            { "input": 1.25, "cached": 0.125, "output": 10.00, "cacheCreate": 1.5625 },
+    "gpt-4o":           { "input": 2.50, "cached": 1.25, "output": 10.00, "cacheCreate": 3.125 },
+    "o4-mini":          { "input": 1.10, "cached": 0.275, "output": 4.40, "cacheCreate": 1.375 },
+    "o3":               { "input": 2.00, "cached": 0.50, "output": 8.00, "cacheCreate": 2.50 },
+    "opus":             { "input": 4.00, "cached": 0.20, "output": 20.00, "cacheCreate": 5.00 },
+    "sonnet":           { "input": 2.00, "cached": 0.10, "output": 10.00, "cacheCreate": 2.50 },
+    "carbon":           { "input": 4.00, "cached": 0.20, "output": 20.00, "cacheCreate": 5.00 },
+    "neon":             { "input": 3.00, "cached": 0.15, "output": 15.00, "cacheCreate": 3.75 },
+    "helium":           { "input": 1.50, "cached": 0.075, "output": 7.50, "cacheCreate": 1.875 },
+    "hydrogen":         { "input": 1.50, "cached": 0.075, "output": 7.50, "cacheCreate": 1.875 },
+    "default":          { "input": 1.50, "cached": 0.075, "output": 7.50, "cacheCreate": 1.875 }
+  },
+  "projectRoots": [
+    "Projects",
+    "projects",
+    "work",
+    "dev",
+    "repos",
+    "src",
+    "code",
+    "workspace",
+    "workspaces",
+    "Desktop",
+    "Documents"
+  ],
+  "mcpSkillAliases": {
+    "agy-fast_fast": "agy-fast",
+    "context-mode_ctx": "context-mode",
+    "context-copy-tokens_context-copy-tokens": "token-saver"
+  }
+}
