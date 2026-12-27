@@ -1,6 +1,6 @@
 # Skill Catalog
 
-Total skills: 307
+Total skills: 308
 
 ## architecture (18)
 
@@ -102,11 +102,12 @@ Total skills: 307
 | `vector-database-engineer` | Design vector storage, indexing, and semantic retrieval with Pinecone, Weaviate, Qdrant, Milvus, or pgvector. Use when implementing RAG, similarity search, o... | vector, database | vector, database, engineer, storage, indexing, semantic, retrieval, pinecone, weaviate, qdrant, milvus, pgvector |
 | `vector-index-tuning` | Optimize vector index performance for latency, recall, and memory. Use when tuning HNSW parameters, selecting quantization strategies, or scaling vector sear... | vector, index, tuning | vector, index, tuning, optimize, performance, latency, recall, memory, hnsw, parameters, selecting, quantization |
 
-## development (113)
+## development (114)
 
 | Skill | Description | Tags | Triggers |
 | --- | --- | --- | --- |
 | `angular-migration` | Migrate from AngularJS to Angular using hybrid mode, incremental component rewriting, and dependency injection updates. Use when upgrading AngularJS applicat... | angular, migration | angular, migration, migrate, angularjs, hybrid, mode, incremental, component, rewriting, dependency, injection, updates |
+| `antigravity-transcript-audit` | Use when you need to audit Google Antigravity transcript.jsonl logs for token usage, batched tool round-trips, conservative USD savings, before/after A/B com... | antigravity, transcript, audit | antigravity, transcript, audit, google, jsonl, logs, token, usage, batched, round, trips, conservative |
 | `api-design-principles` | Master REST and GraphQL API design principles to build intuitive, scalable, and maintainable APIs that delight developers. Use when designing new APIs, revie... | api, principles | api, principles, rest, graphql, intuitive, scalable, maintainable, apis, delight, developers, designing, new |
 | `api-documenter` | Master API documentation with OpenAPI 3.1, AI-powered tools, and modern developer experience practices. Create interactive docs, generate SDKs, and build com... | api, documenter | api, documenter, documentation, openapi, ai, powered, developer, experience, interactive, docs, generate, sdks |
 | `arm-cortex-expert` | Senior embedded software engineer specializing in firmware and driver development for ARM Cortex-M microcontrollers (Teensy, STM32, nRF52, SAMD). Decades of ... | arm, cortex | arm, cortex, senior, embedded, software, engineer, specializing, firmware, driver, development, microcontrollers, teensy |
