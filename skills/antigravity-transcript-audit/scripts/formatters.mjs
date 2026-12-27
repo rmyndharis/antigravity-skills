@@ -341,3 +341,240 @@ export function formatCsv(res, mode = "days") {
 export function formatJson(res) {
   return JSON.stringify(res, null, 2);
 }
+
+export function formatBudgetText(res, options = {}) {
+  const topN = options.topN || 15;
+  const { meta, summary, rules, topSkills, mcpServers, duplicateTools, recommendations } = res;
+  const out = [];
+  out.push(`Baseline Prompt Budget Audit v${meta.version} (pricing tier: ${meta.pricingTier})`);
+  out.push("=".repeat(96));
+  out.push(
+    `Rules: ${summary.enabledRules} enabled (${summary.alwaysOnRules} always-on, ${summary.conditionalRules} conditional) -> ~${fmtNum(summary.rulesTok)} tok/turn`
+  );
+  out.push(
+    `Skills index: ${summary.enabledSkills} enabled -> ~${fmtNum(summary.skillsIndexTok)} tok/turn`
+  );
+  out.push(
+    `MCP servers: ${summary.mcpServers} (${summary.mcpTools} tools) -> lazy ~${fmtNum(summary.mcpLazyIndexTok)} tok | full schemas ~${fmtNum(summary.mcpFullSchemaTok)} tok`
+  );
+  out.push(
+    `Baseline tax / turn: ~${fmtNum(summary.baselineMinTok)} tok (lazy MCP) .. ~${fmtNum(summary.baselineMaxTok)} tok (all eager)`
+  );
+  out.push(
+    `Est. cost / 100 turns: cached ${fmtUsd(summary.costPer100TurnsCachedMin)}..${fmtUsd(summary.costPer100TurnsCachedMax)} | uncached ${fmtUsd(summary.costPer100TurnsUncachedMin)}..${fmtUsd(summary.costPer100TurnsUncachedMax)}`
+  );
+
+  if (rules.length) {
+    out.push("\nRules (sorted by per-turn tokens):");
+    out.push("-".repeat(86));
+    out.push("Owner".padEnd(28) + "File".padEnd(24) + "Mode".padEnd(14) + "Tok/turn".padStart(10) + "Status".padStart(10));
+    out.push("-".repeat(86));
+    for (const r of rules.slice(0, topN)) {
+      const mode = r.conditional ? "conditional" : "always-on";
+      const status = r.enabled ? "enabled" : "disabled";
+      out.push(
+        r.owner.slice(0, 27).padEnd(28) +
+        r.file.slice(0, 23).padEnd(24) +
+        mode.padEnd(14) +
+        fmtNum(r.promptTok).padStart(10) +
+        status.padStart(10)
+      );
+    }
+  }
+
+  if (mcpServers.length) {
+    out.push(`\nMCP Servers (top ${Math.min(topN, mcpServers.length)} of ${mcpServers.length} by full schema tokens):`);
+    out.push("-".repeat(86));
+    out.push("Server".padEnd(38) + "Tools".padStart(7) + "FullTok".padStart(12) + "LazyTok".padStart(10) + "Flag".padStart(12));
+    out.push("-".repeat(86));
+    for (const s of mcpServers.slice(0, topN)) {
+      out.push(
+        s.server.slice(0, 37).padEnd(38) +
+        String(s.tools).padStart(7) +
+        fmtNum(s.schemaTok).padStart(12) +
+        fmtNum(s.lazyIndexTok).padStart(10) +
+        (s.heavy ? "HEAVY" : "ok").padStart(12)
+      );
+    }
+  }
+
+  if (duplicateTools.length) {
+    out.push(`\nDuplicate MCP Tool Names (${duplicateTools.length}):`);
+    out.push("-".repeat(86));
+    for (const d of duplicateTools.slice(0, 10)) {
+      out.push(`  ${d.tool}: ${d.servers.join(", ")}`);
+    }
+  }
+
+  if (topSkills.length) {
+    out.push("\nHeaviest Skill Index Entries (top 8):");
+    out.push("-".repeat(86));
+    for (const sk of topSkills.slice(0, 8)) {
+      out.push(
+        `${sk.name.slice(0, 32).padEnd(34)} ${sk.owner.slice(0, 24).padEnd(26)} idx ~${String(sk.indexTok).padStart(4)} tok (full ~${fmtNum(sk.fullTok)} tok)`
+      );
+    }
+  }
+
+  if (recommendations.length) {
+    out.push("\nRecommendations:");
+    for (const rec of recommendations) out.push(`- ${rec}`);
+  }
+  out.push("Note: Token estimates use ~4 bytes/token on local config & MCP schema files (100% read-only).");
+  return out.join("\n");
+}
+
+export function formatBudgetMarkdown(res, options = {}) {
+  const topN = options.topN || 15;
+  const { meta, summary, rules, mcpServers, recommendations } = res;
+  const lines = [
+    `# Baseline Prompt Budget Audit (v${meta.version})`,
+    "",
+    `- **Rules:** ${summary.enabledRules} enabled (${summary.alwaysOnRules} always-on) — ~${fmtNum(summary.rulesTok)} tok/turn`,
+    `- **Skills index:** ${summary.enabledSkills} enabled — ~${fmtNum(summary.skillsIndexTok)} tok/turn`,
+    `- **MCP:** ${summary.mcpServers} servers (${summary.mcpTools} tools) — lazy ~${fmtNum(summary.mcpLazyIndexTok)} tok / full ~${fmtNum(summary.mcpFullSchemaTok)} tok`,
+    `- **Baseline tax / turn:** ~${fmtNum(summary.baselineMinTok)}..${fmtNum(summary.baselineMaxTok)} tok`,
+    "",
+    "## MCP Servers",
+    "",
+    "| Server | Tools | Full Schema Tok | Lazy Index Tok | Flag |",
+    "| --- | ---: | ---: | ---: | --- |",
+    ...mcpServers.slice(0, topN).map((s) => `| ${s.server} | ${s.tools} | ${fmtNum(s.schemaTok)} | ${fmtNum(s.lazyIndexTok)} | ${s.heavy ? "HEAVY" : "ok"} |`),
+    "",
+    "## Rules",
+    "",
+    "| Owner | File | Mode | Tok/turn | Status |",
+    "| --- | --- | --- | ---: | --- |",
+    ...rules.slice(0, topN).map((r) => `| ${r.owner} | ${r.file} | ${r.conditional ? "conditional" : "always-on"} | ${fmtNum(r.promptTok)} | ${r.enabled ? "enabled" : "disabled"} |`),
+  ];
+  if (recommendations.length) {
+    lines.push("", "## Recommendations", "", ...recommendations.map((r) => `- ${r}`));
+  }
+  return lines.join("\n");
+}
+
+export function formatCacheDoctorText(res) {
+  const { meta, summary, byCause, topIncidents } = res;
+  const out = [];
+  out.push(`Prompt Cache Doctor v${meta.version} (chats: ${summary.chats}, ${meta.period}, tz: ${meta.timezone}, ttl>=${meta.ttlGapMinutes}m)`);
+  out.push("=".repeat(98));
+  out.push(
+    `Turns: ${fmtNum(summary.totalTurns)} | Cold starts: ${fmtNum(summary.coldStarts)} | Cache miss events: ${fmtNum(summary.missEvents)} | Wasted: ~${fmtNum(summary.totalWastedTok)} uncached tok (${fmtUsd(summary.totalWastedUsd)} extra vs cached)`
+  );
+
+  if (byCause.length) {
+    out.push("\nBy Root Cause:");
+    out.push("-".repeat(86));
+    out.push("Cause".padEnd(28) + "Events".padStart(9) + "UncachedTok".padStart(16) + "Extra$".padStart(12) + "Share".padStart(9));
+    out.push("-".repeat(86));
+    for (const c of byCause) {
+      out.push(
+        c.cause.padEnd(28) +
+        String(c.count).padStart(9) +
+        fmtNum(c.wastedTok).padStart(16) +
+        fmtUsd(c.wastedUsd).padStart(12) +
+        `${c.sharePct.toFixed(1)}%`.padStart(9)
+      );
+    }
+  } else {
+    out.push("\nNo significant prompt cache drops detected in this range.");
+  }
+
+  if (topIncidents.length) {
+    out.push("\nTop Cache-Miss Incidents:");
+    out.push("-".repeat(98));
+    for (const inc of topIncidents.slice(0, 8)) {
+      const pLbl = inc.project.slice(0, 18).padEnd(19);
+      out.push(
+        `${inc.chatId}  ${pLbl} ${inc.cause.padEnd(24)} in=${fmtNum(inc.inTok).padStart(7)}  extra=${fmtUsd(inc.wastedUsd).padStart(7)}  (${inc.detail})`
+      );
+    }
+  }
+  out.push("Methodology: extra cost = uncached input_tokens * (input_rate - cached_rate) on non-first turns with cache drop (100% local, read-only).");
+  return out.join("\n");
+}
+
+export function formatCacheDoctorMarkdown(res) {
+  const { meta, summary, byCause, topIncidents } = res;
+  const lines = [
+    `# Prompt Cache Doctor (v${meta.version})`,
+    "",
+    `- **Period:** ${meta.period} (tz: \`${meta.timezone}\`, chats: ${summary.chats})`,
+    `- **Turns:** ${fmtNum(summary.totalTurns)} | **Cold starts:** ${fmtNum(summary.coldStarts)} | **Miss events:** ${fmtNum(summary.missEvents)}`,
+    `- **Estimated extra cost vs cached rate:** ${fmtUsd(summary.totalWastedUsd)} (~${fmtNum(summary.totalWastedTok)} uncached tok)`,
+    "",
+    "## By Root Cause",
+    "",
+    "| Cause | Events | Uncached Tok | Extra $ | Share |",
+    "| --- | ---: | ---: | ---: | ---: |",
+    ...byCause.map((c) => `| ${c.cause} | ${c.count} | ${fmtNum(c.wastedTok)} | ${fmtUsd(c.wastedUsd)} | ${c.sharePct.toFixed(1)}% |`),
+  ];
+  if (topIncidents.length) {
+    lines.push(
+      "",
+      "## Top Cache-Miss Incidents",
+      "",
+      "| Chat | Project | Cause | Uncached Tok | Extra $ | Detail |",
+      "| --- | --- | --- | ---: | ---: | --- |",
+      ...topIncidents.slice(0, 8).map((i) => `| \`${i.chatId}\` | ${i.project} | ${i.cause} | ${fmtNum(i.inTok)} | ${fmtUsd(i.wastedUsd)} | ${i.detail} |`)
+    );
+  }
+  return lines.join("\n");
+}
+
+export function formatHooksText(res) {
+  const { meta, summary, hooks, findings } = res;
+  const out = [];
+  out.push(`Hook Guard Audit v${meta.version} (plugins with hooks: ${summary.pluginsWithHooks}, active: ${summary.activeHooks}/${summary.totalHooks})`);
+  out.push("=".repeat(98));
+  out.push(`Findings: ${summary.errors} error(s), ${summary.warnings} warning(s), ${summary.infos} info(s)`);
+
+  if (hooks.length) {
+    out.push("\nRegistered Hooks:");
+    out.push("-".repeat(98));
+    out.push("Plugin".padEnd(22) + "Event".padEnd(16) + "Matcher".padEnd(26) + "Timeout".padStart(8) + "Status".padStart(10) + "Script".padStart(12));
+    out.push("-".repeat(98));
+    for (const h of hooks) {
+      const scriptState = h.scriptPath === null ? "inline" : (h.scriptExists ? "ok" : "MISSING");
+      out.push(
+        h.plugin.slice(0, 21).padEnd(22) +
+        h.event.slice(0, 15).padEnd(16) +
+        h.matcher.slice(0, 25).padEnd(26) +
+        (h.timeout ? `${h.timeout}s` : "-").padStart(8) +
+        (h.enabled ? "active" : "disabled").padStart(10) +
+        scriptState.padStart(12)
+      );
+    }
+  } else {
+    out.push("\nNo hooks.json files found.");
+  }
+
+  if (findings.length) {
+    out.push("\nFindings:");
+    out.push("-".repeat(98));
+    for (const f of findings) {
+      out.push(`[${f.severity.toUpperCase()}] (${f.code}) ${f.plugin} / ${f.event}: ${f.message}`);
+    }
+  }
+  return out.join("\n");
+}
+
+export function formatHooksMarkdown(res) {
+  const { meta, summary, hooks, findings } = res;
+  const lines = [
+    `# Hook Guard Audit (v${meta.version})`,
+    "",
+    `- **Plugins with hooks:** ${summary.pluginsWithHooks} | **Active hooks:** ${summary.activeHooks}/${summary.totalHooks}`,
+    `- **Findings:** ${summary.errors} error(s), ${summary.warnings} warning(s), ${summary.infos} info(s)`,
+    "",
+    "## Registered Hooks",
+    "",
+    "| Plugin | Event | Matcher | Timeout | Status | Script |",
+    "| --- | --- | --- | ---: | --- | --- |",
+    ...hooks.map((h) => `| ${h.plugin} | ${h.event} | \`${h.matcher}\` | ${h.timeout ? `${h.timeout}s` : "-"} | ${h.enabled ? "active" : "disabled"} | ${h.scriptPath === null ? "inline" : (h.scriptExists ? "ok" : "MISSING")} |`),
+  ];
+  if (findings.length) {
+    lines.push("", "## Findings", "", ...findings.map((f) => `- **[${f.severity.toUpperCase()}]** \`${f.code}\` (${f.plugin} / ${f.event}): ${f.message}`));
+  }
+  return lines.join("\n");
+}

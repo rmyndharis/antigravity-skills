@@ -9,7 +9,7 @@ const USER_CONFIG_PATH = path.join(os.homedir(), ".gemini", "config", "skill-sav
 const MAX_STAT_BYTES = 5 * 1024 * 1024;
 const BASELINE_TOOLS = new Set(["read_file", "run_command", "edit_file", "write_file"]);
 const CM_PROTECT_RE = /\[context-mode protection:[^\]]*\][^(]*\(([\d.]+)\s*(KB|MB|B)\)/i;
-const VERSION = "2.0.0";
+export const VERSION = "2.1.0";
 
 export function loadConfig(configPath = null) {
   const defaults = JSON.parse(fs.readFileSync(DEFAULTS_PATH, "utf8"));
@@ -115,7 +115,7 @@ export function resolveBrainDirs(dirsOption = null) {
   return candidates.filter((d) => fs.existsSync(d));
 }
 
-function buildPricingMatcher(pricingMap) {
+export function buildPricingMatcher(pricingMap) {
   const keys = Object.keys(pricingMap)
     .filter((k) => k !== "default")
     .sort((a, b) => b.length - a.length);
@@ -144,7 +144,7 @@ function buildPricingMatcher(pricingMap) {
   };
 }
 
-function usd(tokens, ratePer1M) {
+export function usd(tokens, ratePer1M) {
   return (tokens / 1_000_000) * ratePer1M;
 }
 
@@ -169,7 +169,7 @@ function parseArgArray(val) {
   return Array.isArray(p) ? p : [];
 }
 
-function unquoteStr(val) {
+export function unquoteStr(val) {
   const p = parseMaybeJson(val);
   return typeof p === "string" ? p.trim() : "";
 }
@@ -304,7 +304,7 @@ export function projectFromPath(raw, options = {}) {
   return segs[0] || p;
 }
 
-function detectProject(lines, projOpts) {
+export function detectProject(lines, projOpts) {
   const votes = new Map();
   let topCwd = null;
   for (const line of lines) {
@@ -433,7 +433,7 @@ function finalizeCompareBucket(b) {
   };
 }
 
-function listTranscripts(brainDirs, filterChat) {
+export function listTranscripts(brainDirs, filterChat) {
   const seen = new Map();
   for (const dir of brainDirs) {
     let entries;

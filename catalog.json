@@ -207,8 +207,8 @@
     {
       "id": "antigravity-transcript-audit",
       "name": "antigravity-transcript-audit",
-      "description": "Use when you need to audit Google Antigravity transcript.jsonl logs for token usage, batched tool round-trips, conservative USD savings, before/after A/B comparisons, or context bloat diagnostics.",
-      "category": "development",
+      "description": "Use when you need to audit Google Antigravity transcript.jsonl logs and local setup for token usage, batched tool round-trips, conservative USD savings, A/B comparisons, baseline prompt budget, prompt cache drop causes, hooks audit, or transcript redaction.",
+      "category": "data-ai",
       "tags": [
         "antigravity",
         "transcript",
@@ -221,12 +221,12 @@
         "google",
         "jsonl",
         "logs",
+        "local",
+        "setup",
         "token",
         "usage",
         "batched",
-        "round",
-        "trips",
-        "conservative"
+        "round"
       ],
       "path": "skills/antigravity-transcript-audit/SKILL.md"
     },
