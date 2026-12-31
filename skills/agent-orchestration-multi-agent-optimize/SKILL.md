@@ -172,14 +172,10 @@ class MultiAgentOrchestrator:
 
 ```python
 class CostOptimizer:
-    def __init__(self):
+    def __init__(self, model_costs):
         self.token_budget = 100000  # Monthly budget
         self.token_usage = 0
-        self.model_costs = {  # USD per 1K input tokens
-            'gpt-5': 0.03,
-            'claude-sonnet-4-6': 0.003,
-            'claude-haiku-4-5': 0.001
-        }
+        self.model_costs = dict(model_costs)  # Model ID to USD per 1K input tokens
 
     def select_optimal_model(self, complexity):
         # Dynamic model selection based on task complexity and budget

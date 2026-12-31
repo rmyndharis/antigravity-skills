@@ -59,13 +59,13 @@ Generate multiple reasoning paths and take the majority vote:
 import openai
 from collections import Counter
 
-def self_consistency_cot(query, n=5, temperature=0.7):
+def self_consistency_cot(query, model, n=5, temperature=0.7):
     prompt = f"{query}\n\nLet's think step by step:"
 
     responses = []
     for _ in range(n):
         response = openai.ChatCompletion.create(
-            model="gpt-5",
+            model=model,
             messages=[{"role": "user", "content": prompt}],
             temperature=temperature
         )

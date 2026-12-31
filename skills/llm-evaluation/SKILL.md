@@ -194,10 +194,12 @@ def calculate_factuality(claim, knowledge_base):
 
 ## LLM-as-Judge Patterns
 
+Pass the same available chat model to both judges. Choose one that supports zero temperature.
+
 ### Single Output Evaluation
 ```python
-def llm_judge_quality(response, question):
-    """Use GPT-5 to judge response quality."""
+def llm_judge_quality(response, question, model):
+    """Use the selected model to judge response quality."""
     prompt = f"""Rate the following response on a scale of 1-10 for:
 1. Accuracy (factually correct)
 2. Helpfulness (answers the question)
@@ -216,7 +218,7 @@ Provide ratings in JSON format:
 """
 
     result = openai.ChatCompletion.create(
-        model="gpt-5",
+        model=model,
         messages=[{"role": "user", "content": prompt}],
         temperature=0
     )
@@ -226,7 +228,7 @@ Provide ratings in JSON format:
 
 ### Pairwise Comparison
 ```python
-def compare_responses(question, response_a, response_b):
+def compare_responses(question, response_a, response_b, model):
     """Compare two responses using LLM judge."""
     prompt = f"""Compare these two responses to the question and determine which is better.
 
@@ -247,7 +249,7 @@ Answer with JSON:
 """
 
     result = openai.ChatCompletion.create(
-        model="gpt-5",
+        model=model,
         messages=[{"role": "user", "content": prompt}],
         temperature=0
     )
