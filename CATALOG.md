@@ -1,6 +1,6 @@
 # Skill Catalog
 
-Total skills: 307
+Total skills: 308
 
 ## architecture (18)
 
@@ -220,11 +220,12 @@ Total skills: 307
 | `unity-ecs-patterns` | Master Unity ECS (Entity Component System) with DOTS, Jobs, and Burst for high-performance game development. Use when building data-oriented games, optimizin... | unity, ecs | unity, ecs, entity, component, dots, jobs, burst, high, performance, game, development, building |
 | `uv-package-manager` | Master the uv package manager for fast Python dependency management, virtual environments, and modern Python project workflows. Use when setting up Python pr... | uv, python, package, manager | uv, python, package, manager, fast, dependency, virtual, environments, setting, up, managing, dependencies |
 
-## general (7)
+## general (8)
 
 | Skill | Description | Tags | Triggers |
 | --- | --- | --- | --- |
 | `accessibility-compliance-accessibility-audit` | Audit applications for WCAG compliance, inclusive design, and assistive technology compatibility, then identify barriers and provide remediation guidance. Us... | accessibility, compliance, audit | accessibility, compliance, audit, applications, wcag, inclusive, assistive, technology, compatibility, then, identify, barriers |
+| `advertised-pay` | Use when comparing employer pay ranges in job ads or measuring how often a set of postings discloses pay. Separates hourly and annual figures, currencies and... | advertised, pay | advertised, pay, comparing, employer, ranges, job, ads, measuring, how, often, set, postings |
 | `article-illustrations` | Generate hand-drawn 16:9 article illustrations featuring the Grav character IP. Turns article concepts into memorable whiteboard-sketch explanations with a r... | article, illustrations | article, illustrations, generate, hand, drawn, 16, featuring, grav, character, ip, turns, concepts |
 | `comprehensive-review-pr-enhance` | Create high-quality pull requests with comprehensive descriptions, automated review checks, and a size and structure that keep them easy to review. Use when ... | comprehensive, pr, enhance | comprehensive, pr, enhance, review, high, quality, pull, requests, descriptions, automated, checks, size |
 | `context-management-context-restore` | Restore saved project context, architectural decisions, and work state. Use when resuming interrupted work, retrieving prior context, or merging context acro... | restore | restore, context, saved, architectural, decisions, work, state, resuming, interrupted, retrieving, prior, merging |
