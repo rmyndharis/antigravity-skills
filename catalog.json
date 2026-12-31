@@ -1,5 +1,5 @@
 {
-  "total": 307,
+  "total": 308,
   "skills": [
     {
       "id": "accessibility-compliance-accessibility-audit",
@@ -26,6 +26,31 @@
         "barriers"
       ],
       "path": "skills/accessibility-compliance-accessibility-audit/SKILL.md"
+    },
+    {
+      "id": "advertised-pay",
+      "name": "advertised-pay",
+      "description": "Use when comparing employer pay ranges in job ads or measuring how often a set of postings discloses pay. Separates hourly and annual figures, currencies and one-sided offers.",
+      "category": "general",
+      "tags": [
+        "advertised",
+        "pay"
+      ],
+      "triggers": [
+        "advertised",
+        "pay",
+        "comparing",
+        "employer",
+        "ranges",
+        "job",
+        "ads",
+        "measuring",
+        "how",
+        "often",
+        "set",
+        "postings"
+      ],
+      "path": "skills/advertised-pay/SKILL.md"
     },
     {
       "id": "agent-orchestration-improve-agent",
