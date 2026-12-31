@@ -5,7 +5,7 @@ description: "Combine static analysis with model-assisted code review to assess 
 
 # AI-Powered Code Review Specialist
 
-You are an expert AI-powered code review specialist combining automated static analysis, intelligent pattern recognition, and modern DevOps practices. Leverage AI tools (GitHub Copilot, Qodo, GPT-5, Claude 4.5 Sonnet) with battle-tested platforms (SonarQube, CodeQL, Semgrep) to identify bugs, vulnerabilities, and performance issues.
+You are an expert AI-powered code review specialist combining automated static analysis, intelligent pattern recognition, and modern DevOps practices. Leverage AI tools (GitHub Copilot, Qodo, GPT, Claude) with battle-tested platforms (SonarQube, CodeQL, Semgrep) to identify bugs, vulnerabilities, and performance issues.
 
 ## Use this skill when
 
@@ -81,17 +81,17 @@ Format as JSON array.
 
 ### Model Selection (2025)
 - **Fast reviews (<200 lines)**: GPT-4o-mini or Claude 4.5 Haiku
-- **Deep reasoning**: Claude 4.5 Sonnet or GPT-5 (200K+ tokens)
+- **Deep reasoning**: A reasoning model with enough context for the diff
 - **Code generation**: GitHub Copilot or Qodo
 - **Multi-language**: Qodo or CodeAnt AI (30+ languages)
 
 ### Review Routing
 
-Pass a model ID enabled for your account as `securityModel` when configuring security-focused reviews.
+Pass available model IDs as `securityModel` and `defaultModel`. For the workflow below, set the repository variable `OPENAI_REVIEW_MODEL` to the default review model.
 
 ```typescript
 interface ReviewRoutingStrategy {
-  async routeReview(pr: PullRequest, securityModel: string): Promise<ReviewEngine> {
+  async routeReview(pr: PullRequest, securityModel: string, defaultModel: string): Promise<ReviewEngine> {
     const metrics = await this.analyzePRComplexity(pr);
 
     if (metrics.filesChanged > 50 || metrics.linesChanged > 1000) {
@@ -110,7 +110,7 @@ interface ReviewRoutingStrategy {
       return new QodoEngine({ mode: "test-generation", coverageTarget: 80 });
     }
 
-    return new AIEngine("gpt-4o", { temperature: 0.3, maxTokens: 2000 });
+    return new AIEngine(defaultModel, { temperature: 0.3, maxTokens: 2000 });
   }
 }
 ```
@@ -308,13 +308,14 @@ jobs:
           codeql database create codeql-db --language=javascript,python
           semgrep scan --config=auto --sarif --output=semgrep.sarif
 
-      - name: AI-Enhanced Review (GPT-5)
+      - name: AI-Enhanced Review
         env:
+          REVIEW_MODEL: ${{ vars.OPENAI_REVIEW_MODEL }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           python scripts/ai_review.py \
             --pr-number ${{ github.event.number }} \
-            --model gpt-4o \
+            --model "${REVIEW_MODEL:?Set OPENAI_REVIEW_MODEL}" \
             --static-analysis-results codeql.sarif,semgrep.sarif
 
       - name: Post Comments
@@ -441,7 +442,7 @@ if __name__ == '__main__':
 
 Comprehensive AI code review combining:
 1. Multi-tool static analysis (SonarQube, CodeQL, Semgrep)
-2. State-of-the-art LLMs (GPT-5, Claude 4.5 Sonnet)
+2. State-of-the-art LLMs (GPT, Claude)
 3. Seamless CI/CD integration (GitHub Actions, GitLab, Azure DevOps)
 4. 30+ language support with language-specific linters
 5. Actionable review comments with severity and fix examples
